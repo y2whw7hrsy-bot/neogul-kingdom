@@ -12,28 +12,28 @@ body, button, input { font-family: var(--font); font-synthesis: none; letter-spa
 body { line-height: 1.45; }
 
 /* 도화지 바탕 */
-#app:not([data-tab="yard"]) { background: var(--paper) url('../assets/ui/paper.png?v=d8438bb0bf') repeat; }
+#app:not([data-tab="yard"]) { background: var(--paper) url('../assets/ui/paper.png?v=99bd234a80') repeat; }
 
 /* 네모 스티커: 버튼·카드·창·탭·독·재화 라벨 — 바탕은 종이색, 테두리는 크레파스 그림 */
 .px-box, .card, .btn, .badge, .toast, .seg, .modal-panel, .hint-card, .mg-card, .mg-panel, .gacha-card, .bag-panel, .coach-card,
 .tabbar, .speech, .nick-input, .gold-dday, .gold-have, .fish-count, .room-chip, .seg button.on, .parade-card, .ex-box, .wear-chip, .stamp, .mini-slot, .m-tile, #fishing .mg-panel, #fishing .mg-card {
   border-style: solid !important; border-width: 2px !important; border-color: transparent !important; border-radius: var(--wob-box) !important;
-  background: var(--c-paper) url('../assets/ui/paper.png?v=d8438bb0bf') !important; box-shadow: none !important;
-  border-image: url('../assets/ui/frame-a.png?v=d8438bb0bf') 80 / 15px round !important;
+  background: var(--c-paper) url('../assets/ui/paper.png?v=99bd234a80') !important; box-shadow: none !important;
+  border-image: url('../assets/ui/frame-a.png?v=99bd234a80') 80 / 15px round !important;
 }
-.card:nth-child(even), .btn:nth-child(even), .tabbar { border-image: url('../assets/ui/frame-b.png?v=d8438bb0bf') 80 / 15px round !important; }
-.modal-panel, .bag-panel, .mg-panel, #fishing .mg-panel, .tabbar { border-image: url('../assets/ui/frame-a.png?v=d8438bb0bf') 80 / 19px round !important; }
-.mini-slot, .seg button.on, .m-tile { border-image: url('../assets/ui/frame-b.png?v=d8438bb0bf') 80 / 11px round !important; }
+.card:nth-child(even), .btn:nth-child(even), .tabbar { border-image: url('../assets/ui/frame-b.png?v=99bd234a80') 80 / 15px round !important; }
+.modal-panel, .bag-panel, .mg-panel, #fishing .mg-panel, .tabbar { border-image: url('../assets/ui/frame-a.png?v=99bd234a80') 80 / 19px round !important; }
+.mini-slot, .seg button.on, .m-tile { border-image: url('../assets/ui/frame-b.png?v=99bd234a80') 80 / 11px round !important; }
 .modal-panel, .bag-panel, .mg-panel, #fishing .mg-panel, .stamp, .mini-slot { background-color: var(--c-cream) !important; }
 .btn.primary, .card.pick.on, .codex-card.on, .seed.on, .room-chip.on, .card.quest.done, .wear-chip.on, .stamp.next, .toast.good, .card.item.on, .seg button.on, .mini-slot.has.worn { background-color: var(--c-sage) !important; }
 .btn.warm, .hud-acorn { background-color: var(--c-straw) !important; }
 .btn.danger, .stamp.on { background-color: var(--c-rose) !important; }
 .btn.legend, .gold-card, .hud-gold { background-color: var(--c-glow) !important; }
 .mini-slot.has.r-legend:not(.worn), .m-tile.rar-b-legend { background-color: var(--c-glow) !important; }
-.mini-slot.has.r-normal, .m-tile.rar-b-normal { border-image: url('../assets/ui/slot-normal.png?v=d8438bb0bf') 80 / 12px round !important; }
-.mini-slot.has.r-rare, .m-tile.rar-b-rare { border-image: url('../assets/ui/slot-rare.png?v=d8438bb0bf') 80 / 12px round !important; }
-.mini-slot.has.r-epic, .m-tile.rar-b-epic { border-image: url('../assets/ui/slot-epic.png?v=d8438bb0bf') 80 / 12px round !important; }
-.mini-slot.has.r-legend, .m-tile.rar-b-legend { border-image: url('../assets/ui/slot-legend.png?v=d8438bb0bf') 80 / 12px round !important; }
+.mini-slot.has.r-normal, .m-tile.rar-b-normal { border-image: url('../assets/ui/slot-normal.png?v=99bd234a80') 80 / 12px round !important; }
+.mini-slot.has.r-rare, .m-tile.rar-b-rare { border-image: url('../assets/ui/slot-rare.png?v=99bd234a80') 80 / 12px round !important; }
+.mini-slot.has.r-epic, .m-tile.rar-b-epic { border-image: url('../assets/ui/slot-epic.png?v=99bd234a80') 80 / 12px round !important; }
+.mini-slot.has.r-legend, .m-tile.rar-b-legend { border-image: url('../assets/ui/slot-legend.png?v=99bd234a80') 80 / 12px round !important; }
 
 /* 마당 옆 버튼: 테두리·글씨 없이 그림만 */
 .side-btn { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; padding: 0; width: 52px; height: 50px; }
@@ -43,11 +43,11 @@ body { line-height: 1.45; }
 /* 살짝 찌그러진 동그라미: 닫기·황금 상점·독의 고른 칸 */
 .icon-btn, .gold-tab {
   border: 2px solid transparent !important; border-image: none !important; border-radius: 0 !important; box-shadow: none !important;
-  background: url('../assets/ui/circle-paper.png?v=d8438bb0bf') center / 100% 100% no-repeat !important;
+  background: url('../assets/ui/circle-paper.png?v=99bd234a80') center / 100% 100% no-repeat !important;
 }
-.gold-tab { background-image: url('../assets/ui/circle-glow.png?v=d8438bb0bf') !important; }
+.gold-tab { background-image: url('../assets/ui/circle-glow.png?v=99bd234a80') !important; }
 .tab-ico { border-radius: 0 !important; }
-.tabbar button.on .tab-ico { background: url('../assets/ui/circle-sage.png?v=d8438bb0bf') center / 100% 125% no-repeat !important; }
+.tabbar button.on .tab-ico { background: url('../assets/ui/circle-sage.png?v=99bd234a80') center / 100% 125% no-repeat !important; }
 
 /* 종이 스티커를 톡 누르는 느낌 */
 .btn, .card.tap, .side-btn, .icon-btn, .badge, .gold-tab, .mini-slot.tap, .room-chip, .seg button, .tabbar button, .odds-btn { transition: transform .08s steps(2); }
@@ -76,7 +76,7 @@ body { line-height: 1.45; }
 
 /* 확률표 버튼과 표 */
 .gacha-info h2 { display: flex; align-items: center; gap: 6px; }
-.odds-btn { flex: none; width: 30px; height: 30px; padding: 0 0 3px; border: 0; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink); background: url('../assets/ui/circle-straw.png?v=d8438bb0bf') center / 100% 100% no-repeat; }
+.odds-btn { flex: none; width: 30px; height: 30px; padding: 0 0 3px; border: 0; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink); background: url('../assets/ui/circle-straw.png?v=99bd234a80') center / 100% 100% no-repeat; }
 .odds h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; }
 .odds table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .odds th, .odds td { padding: 5px 2px; text-align: left; border-bottom: 1.5px dashed rgba(92, 64, 51, .35); word-break: keep-all; }
@@ -196,7 +196,7 @@ body { line-height: 1.45; }
 #app .side .side-btn img, #app .side .side-btn img[data-side="face"] { width: auto; height: 42px; max-width: 56px; object-fit: contain; image-rendering: pixelated; }
 /* ── 독에서 고른 칸: 크레파스로 칠한 얼룩 (잘리지 않게 칸을 넉넉히) ── */
 .tab-ico { width: 52px; height: 32px; }
-.tabbar button.on .tab-ico, .lite .tabbar button.on .tab-ico { background: url('../assets/ui/scribble-sage.png?v=d8438bb0bf') center / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; clip-path: none !important; }
+.tabbar button.on .tab-ico, .lite .tabbar button.on .tab-ico { background: url('../assets/ui/scribble-sage.png?v=99bd234a80') center / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; clip-path: none !important; }
 
 /* ── 튜토리얼: 우리 너구리가 걸어다니며 말풍선으로 안내 ── */
 #coach .coach-card { left: 8px; right: 8px; padding: 0; background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; overflow: visible; pointer-events: none; transition: top .45s ease-in-out; }

@@ -1,14 +1,14 @@
 // 도트 그래픽 생성기: 너구리 스프라이트(표정/포즈/성장/개체차), 먹이·소품·재료 아이콘, 마당 배경.
-import { PAL } from './palette.js?v=d8438bb0bf';
-import { Grid, fromMap, mulberry32 } from './pixel.js?v=d8438bb0bf';
-import { ITEMS, FURNI, NPCS, RARITY, FISH } from './data.js?v=d8438bb0bf';
-import { furniGrid, swatchGrid } from './furniture.js?v=d8438bb0bf';
-import { wallHD } from './art_croissant.js?v=d8438bb0bf';
-import { fxGrid, fxIcon } from './fxart.js?v=d8438bb0bf';
-import { MUSHROOMS } from './fairyring.js?v=d8438bb0bf';
-import { paintDeco } from './racdeco.js?v=d8438bb0bf';
-import { accLayer, accIcon, bgHD, floorHD, goodGrid, soilGrid, pouchGrid, yardArtGrid, uiArtGrid } from './art.js?v=d8438bb0bf';
-import { fishGrid } from './fishart.js?v=d8438bb0bf';
+import { PAL } from './palette.js?v=99bd234a80';
+import { Grid, fromMap, mulberry32 } from './pixel.js?v=99bd234a80';
+import { ITEMS, FURNI, NPCS, RARITY, FISH } from './data.js?v=99bd234a80';
+import { furniGrid, swatchGrid } from './furniture.js?v=99bd234a80';
+import { wallHD } from './art_croissant.js?v=99bd234a80';
+import { fxGrid, fxIcon } from './fxart.js?v=99bd234a80';
+import { MUSHROOMS } from './fairyring.js?v=99bd234a80';
+import { paintDeco } from './racdeco.js?v=99bd234a80';
+import { accLayer, accIcon, bgHD, floorHD, goodGrid, soilGrid, pouchGrid, yardArtGrid, uiArtGrid } from './art.js?v=99bd234a80';
+import { fishGrid } from './fishart.js?v=99bd234a80';
 
 const cache = new Map();
 function cached(key, make) {
@@ -646,7 +646,7 @@ export function fishCanvas(id, frame = 0) {
   const f = ((Math.floor(frame) % 4) + 4) % 4; // 항상 0~3
   return cached(`fi${id}${f}`, () => fishGrid(id, soft, f).toCanvas());
 }
-// 물고기는 두 배 세밀한 그림(fishart.js?v=d8438bb0bf)이라 절반 배율로 구워요
+// 물고기는 두 배 세밀한 그림(fishart.js?v=99bd234a80)이라 절반 배율로 구워요
 export function goodURL(key, scale = 3) {
   return cached(`gu${key}${scale}`, () => (FISH[key] ? fishGrid(key, soft, 1).toCanvas(Math.ceil(scale / 2)) : goodGrid(key, soft).toCanvas(scale)).toDataURL());
 }

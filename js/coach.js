@@ -1,8 +1,8 @@
 // 첫 안내: 실제 화면의 버튼을 밝게 비추고, 눌러서 따라가게 해요. UI 에 합쳐서 써요 (this = ui).
 // 단계: target 눌러야 할 곳(요소 또는 canvas 안의 네모), done 이 참이 되면 다음으로, next 가 있으면 말풍선 버튼으로 다음.
-import { ATTEND_REWARDS, YARD_AREA, BUNDLE, SLOTS, ITEMS, MERCHANT, FISH_DAILY } from './data.js?v=d8438bb0bf';
-import { $, setHTML } from './uikit.js?v=d8438bb0bf';
-import { raccoonURL } from './sprites.js?v=d8438bb0bf';
+import { ATTEND_REWARDS, YARD_AREA, BUNDLE, SLOTS, ITEMS, MERCHANT, FISH_DAILY } from './data.js?v=99bd234a80';
+import { $, setHTML } from './uikit.js?v=99bd234a80';
+import { raccoonURL } from './sprites.js?v=99bd234a80';
 
 const el = s => () => document.querySelector(s);
 const modalOpen = () => $('#modal').classList.contains('show');

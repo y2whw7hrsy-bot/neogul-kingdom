@@ -1,7 +1,7 @@
 // 갤럭시(안드로이드) '뒤로 가기': 열린 창이 있으면 게임에서 나가지 않고 맨 위 창만 닫아요.
 // 창이 하나 열릴 때마다 방문 기록을 한 칸 쌓고, 뒤로 가기가 그 칸을 쓰면 창을 닫아요. X로 닫으면 칸도 함께 치워요.
 // 크롬은 손으로 누르지 않고 쌓은 칸을 건너뛰므로, 칸은 누른 직후에만 쌓아요.
-import { $ } from './uikit.js?v=d8438bb0bf';
+import { $ } from './uikit.js?v=99bd234a80';
 
 export function initBackNav(ui) {
   if (!/Android/i.test(navigator.userAgent)) return; // 아이폰은 그대로

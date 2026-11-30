@@ -1,19 +1,19 @@
 // DOM UI v6: 독 [마당][뽑기][방][산책][상점] + 마당 사이드(도토리 · 출석 · 가방),
 // 컴팩트 뽑기(확률 표기 없음), 너구리 도감(상세·별명), 가방(전체/발판/이펙트/악세서리 · 꾸미기 미리보기·저장 · 도토리 교환).
-import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH } from './data.js?v=d8438bb0bf';
-import { PAL } from './palette.js?v=d8438bb0bf';
-import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH } from './sprites.js?v=d8438bb0bf';
-import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=d8438bb0bf';
-import { lifeUI } from './lifeui.js?v=d8438bb0bf';
-import { coachUI } from './coach.js?v=d8438bb0bf';
-import { drawFx } from './fxmotion.js?v=d8438bb0bf';
-import { goldUI } from './goldshop.js?v=d8438bb0bf';
-import { legalUI } from './legal.js?v=d8438bb0bf';
-import { oddsUI } from './odds.js?v=d8438bb0bf';
-import { revealUI } from './reveal.js?v=d8438bb0bf';
-import { FishingGame } from './fishing.js?v=d8438bb0bf';
-import { j } from './game.js?v=d8438bb0bf';
-import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=d8438bb0bf';
+import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH } from './data.js?v=99bd234a80';
+import { PAL } from './palette.js?v=99bd234a80';
+import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH } from './sprites.js?v=99bd234a80';
+import { $, esc, img, setHTML, secH, fmtLeft, repaint } from './uikit.js?v=99bd234a80';
+import { lifeUI } from './lifeui.js?v=99bd234a80';
+import { coachUI } from './coach.js?v=99bd234a80';
+import { drawFx } from './fxmotion.js?v=99bd234a80';
+import { goldUI } from './goldshop.js?v=99bd234a80';
+import { legalUI } from './legal.js?v=99bd234a80';
+import { oddsUI } from './odds.js?v=99bd234a80';
+import { revealUI } from './reveal.js?v=99bd234a80';
+import { FishingGame } from './fishing.js?v=99bd234a80';
+import { j } from './game.js?v=99bd234a80';
+import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=99bd234a80';
 
 const ui = (id, scale = 2, cls = 'ico-s') => img(iconURL('ui', id, scale), cls);
 const rarTag = r => `<span class="rar rar-${r}">${RARITY[r].name}</span>`;
@@ -68,7 +68,10 @@ export class UI {
 
   requestRender() {
     if (this.rq) return;
-    this.rq = requestAnimationFrame(() => { this.rq = 0; this.render(); });
+    // 다음 화면을 그릴 때 갱신하되, 그 신호가 늦는 휴대폰에서도 바로 바뀌도록 짧은 예비 시계를 함께 둬요
+    const run = () => { if (!this.rq) return; cancelAnimationFrame(this.rq); clearTimeout(this.rqTimer); this.rq = 0; this.render(); };
+    this.rq = requestAnimationFrame(run);
+    this.rqTimer = setTimeout(run, 60);
   }
 
   switchTab(t) {
@@ -165,7 +168,7 @@ export class UI {
       case 'room-set': this.closeModal(); g.setRoomRaccoon(this.room.i, d.id || null); break;
       case 'room-cat': this.room.cat = d.cat; this.render(); break;
       case 'room-item': {
-        if (isSurface(ITEMS[d.id])) { this.room.sel = null; g.toggleSurface(this.room.i, d.id); this.render(); break; }
+        if (isSurface(ITEMS[d.id])) { this.room.sel = null; g.toggleSurface(this.room.i, d.id); this.render(); repaint($('#tab-room .inner')); break; }
         if (!g.state.rooms[this.room.i].furni.some(p => p.id === d.id)) g.placeFurni(this.room.i, d.id);
         this.room.sel = g.state.rooms[this.room.i].furni.some(p => p.id === d.id) ? d.id : null; this.render(); break;
       }
@@ -665,7 +668,7 @@ export class UI {
     const box = this.currentBox();
     this.revealing = true;
     const res = ticket ? this.game.pullLegend(box.id) : this.game.pull(box.id, n, free);
-    if (res) { this.renderHud(); this.revealPull(res, n, free); } // 쓴 도토리는 누르는 순간 바로 보여 줘요
+    if (res) { this.renderHud(); repaint($('#hud')); this.revealPull(res, n, free); } // 쓴 도토리는 누르는 순간 바로 보여 줘요
     else this.revealing = false;
   }
   // 결과 창을 닫으면 그때 뽑기 화면에 반영해요

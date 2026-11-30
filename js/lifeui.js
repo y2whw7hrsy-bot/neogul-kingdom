@@ -1,8 +1,8 @@
 // 화면: 퀘스트 · 텃밭 · 낚시 · 보물 상인 · 너구리 마실. UI 에 합쳐서 써요 (this = ui).
-import { GOODS, GOLD_NAME, CROPS, PLOTS, MERCHANT, WALK, QUESTS, FISH, FISH_DAILY } from './data.js?v=d8438bb0bf';
-import { goodURL, soilURL, pouchURL, raccoonURL, raccoonCanvas, iconURL, RW, RH } from './sprites.js?v=d8438bb0bf';
-import { PAL } from './palette.js?v=d8438bb0bf';
-import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=d8438bb0bf';
+import { GOODS, GOLD_NAME, CROPS, PLOTS, MERCHANT, WALK, QUESTS, FISH, FISH_DAILY } from './data.js?v=99bd234a80';
+import { goodURL, soilURL, pouchURL, raccoonURL, raccoonCanvas, iconURL, RW, RH } from './sprites.js?v=99bd234a80';
+import { PAL } from './palette.js?v=99bd234a80';
+import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=99bd234a80';
 
 const good = (id, scale = 3, cls = 'ico-good') => img(goodURL(id, scale), cls);
 
