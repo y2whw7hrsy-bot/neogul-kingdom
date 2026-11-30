@@ -1,9 +1,9 @@
 // 전설이 나올 때만: 캡슐이 터지기 전에 금빛으로 변하고, 별가루가 모여들고, 크게 흔들린 뒤 번쩍! UI 에 합쳐서 써요.
-import { PAL } from './palette.js?v=28451249e5';
-import { $ } from './uikit.js?v=28451249e5';
-import { iconURL, goodURL, goodCanvas } from './sprites.js?v=28451249e5';
-import { GOLD_NAME } from './data.js?v=28451249e5';
-import { img } from './uikit.js?v=28451249e5';
+import { PAL } from './palette.js?v=8660a1c135';
+import { $ } from './uikit.js?v=8660a1c135';
+import { iconURL, goodURL, goodCanvas } from './sprites.js?v=8660a1c135';
+import { GOLD_NAME } from './data.js?v=8660a1c135';
+import { img } from './uikit.js?v=8660a1c135';
 
 const GOLD_AT = 900, FLASH_AT = 2700, POP_AT = 2880; // 밀리초
 const N = 96, S = 3; // 빛줄기 캔버스와 같은 크기

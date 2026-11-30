@@ -1,20 +1,20 @@
 // DOM UI v6: 독 [마당][뽑기][방][산책][상점] + 마당 사이드(도토리 · 출석 · 가방),
 // 컴팩트 뽑기(확률 표기 없음), 너구리 도감(상세·별명), 가방(전체/발판/이펙트/악세서리 · 꾸미기 미리보기·저장 · 도토리 교환).
-import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH, CROPS } from './data.js?v=28451249e5';
-import { PAL } from './palette.js?v=28451249e5';
-import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH, pouchURL } from './sprites.js?v=28451249e5';
-import { $, esc, img, setHTML, secH, fmtLeft, repaint } from './uikit.js?v=28451249e5';
-import { lifeUI } from './lifeui.js?v=28451249e5';
-import { coachUI } from './coach.js?v=28451249e5';
-import { drawFx } from './fxmotion.js?v=28451249e5';
-import { goldUI } from './goldshop.js?v=28451249e5';
-import { legalUI } from './legal.js?v=28451249e5';
-import { oddsUI } from './odds.js?v=28451249e5';
-import { revealUI } from './reveal.js?v=28451249e5';
-import { FishingGame } from './fishing.js?v=28451249e5';
-import { j } from './game.js?v=28451249e5';
-import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=28451249e5';
-import { roomSet, missingNames } from './roomset.js?v=28451249e5';
+import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH, CROPS } from './data.js?v=8660a1c135';
+import { PAL } from './palette.js?v=8660a1c135';
+import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH, pouchURL } from './sprites.js?v=8660a1c135';
+import { $, esc, img, setHTML, secH, fmtLeft, repaint } from './uikit.js?v=8660a1c135';
+import { lifeUI } from './lifeui.js?v=8660a1c135';
+import { coachUI } from './coach.js?v=8660a1c135';
+import { drawFx } from './fxmotion.js?v=8660a1c135';
+import { goldUI } from './goldshop.js?v=8660a1c135';
+import { legalUI } from './legal.js?v=8660a1c135';
+import { oddsUI } from './odds.js?v=8660a1c135';
+import { revealUI } from './reveal.js?v=8660a1c135';
+import { FishingGame } from './fishing.js?v=8660a1c135';
+import { j } from './game.js?v=8660a1c135';
+import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=8660a1c135';
+import { roomSet, missingNames } from './roomset.js?v=8660a1c135';
 
 const ui = (id, scale = 2, cls = 'ico-s') => img(iconURL('ui', id, scale), cls);
 const rarTag = r => `<span class="rar rar-${r}">${RARITY[r].name}</span>`;
@@ -68,7 +68,7 @@ export class UI {
     document.getElementById('app').dataset.tab = this.tab;
     this.render();
     this.initCoach();
-    if (!this.game.state.tutorial) this.startTutorial();
+    if (!this.game.state.tutorial) (this.titleDone || Promise.resolve()).then(() => this.startTutorial());
   }
 
   requestRender() {

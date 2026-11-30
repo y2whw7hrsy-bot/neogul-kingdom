@@ -10,15 +10,22 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="너굴 왕국">
-  <link rel="manifest" href="manifest.webmanifest?v=28451249e5">
-  <link rel="apple-touch-icon" href="icons/icon-180.png?v=28451249e5">
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=28451249e5">
-  <link rel="stylesheet" href="css/fonts.css?v=28451249e5">
-  <link rel="stylesheet" href="css/style.css?v=28451249e5">
-  <link rel="stylesheet" href="css/crayon.css?v=28451249e5">
+  <link rel="manifest" href="manifest.webmanifest?v=8660a1c135">
+  <link rel="apple-touch-icon" href="icons/icon-180.png?v=8660a1c135">
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=8660a1c135">
+  <link rel="preload" as="image" href="assets/title.jpg">
+  <link rel="stylesheet" href="css/fonts.css?v=8660a1c135">
+  <link rel="stylesheet" href="css/style.css?v=8660a1c135">
+  <link rel="stylesheet" href="css/crayon.css?v=8660a1c135">
 </head>
 <body>
   <div id="app">
+    <!-- 앱을 켜면 처음 보이는 타이틀 화면 (js/title.js?v=8660a1c135) -->
+    <div id="title" class="title">
+      <canvas aria-hidden="true"></canvas>
+      <div class="title-logo"><img class="title-crown px-img" alt=""><h1>너굴 왕국</h1><p>너구리를 모으고 꾸미는 작은 마당</p></div>
+      <button class="btn primary title-start">눌러서 시작해요</button>
+    </div>
     <main>
       <section id="tab-yard" class="tab active" aria-label="마당">
         <canvas id="yard"></canvas>
@@ -112,6 +119,6 @@
       <div class="modal-panel px-box"><div class="modal-body"></div></div>
     </div>
   </div>
-  <script type="module" src="js/main.js?v=28451249e5"></script>
+  <script type="module" src="js/main.js?v=8660a1c135"></script>
 </body>
 </html>

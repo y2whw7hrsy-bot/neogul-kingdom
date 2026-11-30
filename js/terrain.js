@@ -1,6 +1,7 @@
 // 마당 지형: 정면 2층 정원. 배경 그림(assets/yard_bg.png 전체, yard_fg.png 앞 울타리)은 tools/make_yard.mjs 로 그려요.
 // 아래 좌표는 모두 원본 그림(가로 684) 기준이고, yardLayout 이 화면 크기에 맞춰 줄여요.
-import { YARD_AREA } from './data.js?v=28451249e5';
+import { YARD_AREA } from './data.js?v=8660a1c135';
+import { PAL } from './palette.js?v=8660a1c135';
 
 const ART_W = 684, ART_H = 900;
 const { upper: UPPER, lower: LOWER } = YARD_AREA; // 너구리가 걷는 곳
@@ -10,7 +11,7 @@ const SEEN_TOP = 120, SEEN_BOTTOM = 870; // 그림에서 실제로 보이는 윗
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const load = src => { const im = new Image(); im.src = src; return im; };
-const BG = load('assets/yard_bg.png?v=28451249e5'), FG = load('assets/yard_fg.png?v=28451249e5');
+const BG = load('assets/yard_bg.png?v=8660a1c135'), FG = load('assets/yard_fg.png?v=8660a1c135');
 
 // VW×VH = 화면 크기(도트). 그림은 가로를 꽉 채우고 세로는 가운데에 놓아요.
 export function yardLayout(VW, VH, mid0 = VH / 2) { // mid0 = 위 도토리 창과 아래 독 사이의 가운데
@@ -91,4 +92,35 @@ function layer(L, img, S, fill, tint) {
 export function makeYardBg(L, S = 2, time = 'day') { // S = 화면 도트 배율
   const tint = TIMES[time].tint;
   return { bg: layer(L, BG, S, '#a7b095', tint), fg: layer(L, FG, S, null, tint) };
+}
+
+// 저녁·밤에는 오두막 창문에 불이 켜져요
+export function drawWindowLight(c, L, time) {
+  if (time !== 'night' && time !== 'evening') return;
+  for (const p of WINDOW_PANES) {
+    const a = L.at(p.x, p.y), b = L.at(p.x + p.w, p.y + p.h);
+    c.fillStyle = PAL.glow; c.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+    c.fillStyle = PAL.cream; c.fillRect(a.x, a.y, Math.max(1, Math.floor((b.x - a.x) / 2)), Math.max(1, Math.floor((b.y - a.y) / 2)));
+  }
+}
+
+// 해가 지면 지붕 위 하늘에 초승달과 별이 떠요 (저녁에는 별이 조금만). skyTop = 하늘이 시작하는 높이(도트)
+export function drawNightSky(c, L, skyTop, t, time, moonX = 215, moonY = 0.36) {
+  if (time !== 'night' && time !== 'evening') return;
+  const top = skyTop + 4, bottom = Math.max(top + 24, L.at(0, 130).y);
+  const dot = (x, y, color, w = 1, h = 1) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+  const mx = L.at(moonX, 0).x, my = Math.round(top + (bottom - top) * moonY), r = 9;
+  const moon = (x, y) => x * x + y * y <= r * r && (x - 5) ** 2 + (y + 3) ** 2 > (r - 1) ** 2;
+  for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) {
+    if (moon(x, y)) dot(mx + x, my + y, x + y < -5 ? PAL.fur : PAL.glow);
+    else if (moon(x - 1, y) || moon(x + 1, y) || moon(x, y - 1) || moon(x, y + 1)) dot(mx + x, my + y, PAL.ember);
+  }
+  // [가로(배경 그림 좌표), 하늘 안의 세로 비율, 크기]
+  const stars = [[300, .12, 2], [150, .62, 1], [345, .5, 1], [505, .18, 2], [560, .66, 1], [255, .8, 0], [470, .55, 0], [120, .2, 0], [390, .06, 0], [530, .9, 0], [180, .95, 0], [290, .36, 0]];
+  stars.slice(0, time === 'night' ? stars.length : 5).forEach(([ax, v, size], i) => {
+    const x = L.at(ax, 0).x, y = Math.round(top + (bottom - top) * v), n = Math.sin(t * 1.4 + i * 2.3) > -0.3 ? size : Math.max(0, size - 1);
+    if (!n) { dot(x - 1, y, PAL.glow, 3, 1); dot(x, y - 1, PAL.glow, 1, 3); dot(x, y, PAL.fur); return; }
+    dot(x - n - 1, y, PAL.glow, n * 2 + 3, 1); dot(x, y - n - 1, PAL.glow, 1, n * 2 + 3);
+    dot(x - 1, y - 1, PAL.glow, 3, 3); dot(x - n, y, PAL.fur, n * 2 + 1, 1); dot(x, y - n, PAL.fur, 1, n * 2 + 1);
+  });
 }

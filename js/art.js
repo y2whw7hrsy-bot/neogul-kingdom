@@ -1,7 +1,7 @@
 // 세밀한 도트(너구리 도트의 2배 해상도): 캡슐 아이템과 낚시·텃밭·산책 물건.
 // 글자 한 칸이 색 하나예요 (pixel.js 의 CH 표). 외곽선은 자동으로 둘러요.
-import { PAL } from './palette.js?v=28451249e5';
-import { Grid, fromMap } from './pixel.js?v=28451249e5';
+import { PAL } from './palette.js?v=8660a1c135';
+import { Grid, fromMap } from './pixel.js?v=8660a1c135';
 
 /* ───────── 악세서리: top = 56×48 너구리 그림에서 놓이는 윗줄, dx = 가운데에서 옮김 ───────── */
 export const HD_ACC = {
@@ -290,10 +290,8 @@ export function pouchGrid(crop, soft) {
   bag.ellipse(12, 8, 5.5, 4, rare ? PAL.glow : PAL.straw);
   bag.ellipse(12, 3.5, 6.5, 2.6, rare ? PAL.glow : PAL.straw);
   bag.each((x, y) => { if ((x - 8) * 0.5 + (y - 18) > 4) bag.set(x, y, rare ? PAL.straw : PAL.caramel); });
-  bag.ellipse(8, 13, 3.4, 2.6, rare ? PAL.fur : PAL.cream);
   bag.rect(7, 7, 10, 2, PAL.rose); bag.rect(16, 8, 3, 3, PAL.rose); bag.set(17, 11, PAL.berry);
   bag.selout(soft); g.blit(bag);
-  g.ellipse(12, 17.5, 7.6, 6.2, PAL.fur);
   const p = goodGrid(crop, soft);
   g.blit(p, 5, 17 - Math.floor(p.h / 2));
   return g;

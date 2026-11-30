@@ -1,6 +1,6 @@
 // 방 세트: 같은 캡슐의 가구 전부 + 바닥재 + 벽지를 한 방에 놓으면 완성! 캡슐마다 다른 특별 효과가 나요.
-import { BOXES, ITEMS } from './data.js?v=28451249e5';
-import { PAL } from './palette.js?v=28451249e5';
+import { BOXES, ITEMS } from './data.js?v=8660a1c135';
+import { PAL } from './palette.js?v=8660a1c135';
 
 export const setItems = box => box.items.filter(it => ['furni', 'floor', 'wall'].includes(it.kind));
 const inRoom = (room, it) => (it.kind === 'furni' ? room.furni.some(p => p.id === it.id) : room[it.kind] === it.id);

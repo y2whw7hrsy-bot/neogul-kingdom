@@ -1,11 +1,11 @@
 // 우물 낚시: 위는 물고기가 헤엄치는 우물, 아래는 낚시 막대.
 // 누르고 있으면 초록 막대가 오른쪽으로 가고 떼면 왼쪽으로 돌아와요.
 // 날뛰는 물고기를 막대 안에 두면 게이지가 차고, 가득 차면 낚아요. 바닥나면 놓쳐요.
-import { PAL } from './palette.js?v=28451249e5';
-import { FISH } from './data.js?v=28451249e5';
-import { fishCanvas } from './sprites.js?v=28451249e5';
-import { FISH_W, FISH_H } from './fishart.js?v=28451249e5';
-import { pondGrid, POND, POND_W as PW, POND_H as PH } from './pondart.js?v=28451249e5';
+import { PAL } from './palette.js?v=8660a1c135';
+import { FISH } from './data.js?v=8660a1c135';
+import { fishCanvas } from './sprites.js?v=8660a1c135';
+import { FISH_W, FISH_H } from './fishart.js?v=8660a1c135';
+import { pondGrid, POND, POND_W as PW, POND_H as PH } from './pondart.js?v=8660a1c135';
 
 const LW = 150, LH = 40;    // 낚시 막대 그림
 const TRACK = { x: 8, y: 2, w: 134, h: 26 };

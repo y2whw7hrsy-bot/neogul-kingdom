@@ -1,10 +1,10 @@
 // 마당 장면: 캔버스 정수배 렌더링, 너구리 행동/표정, 파티클, 터치 입력.
-import { PAL } from './palette.js?v=28451249e5';
-import { raccoonCanvas, iconCanvas, bgSprite, goodCanvas, yardArtCanvas, mushroomCanvas, accLook, RW, RH, RCX, RFOOT } from './sprites.js?v=28451249e5';
-import { makeYardBg, yardLayout, timeOfDay, WINDOW_PANES } from './terrain.js?v=28451249e5';
-import { drawFx } from './fxmotion.js?v=28451249e5';
-import { ITEMS, YARD_AREA } from './data.js?v=28451249e5';
-import { FAIRY } from './fairyring.js?v=28451249e5';
+import { PAL } from './palette.js?v=8660a1c135';
+import { raccoonCanvas, iconCanvas, bgSprite, goodCanvas, yardArtCanvas, mushroomCanvas, accLook, RW, RH, RCX, RFOOT } from './sprites.js?v=8660a1c135';
+import { makeYardBg, yardLayout, timeOfDay, drawWindowLight, drawNightSky } from './terrain.js?v=8660a1c135';
+import { drawFx } from './fxmotion.js?v=8660a1c135';
+import { ITEMS, YARD_AREA } from './data.js?v=8660a1c135';
+import { FAIRY } from './fairyring.js?v=8660a1c135';
 
 const RK = 1.125; // 마당 너구리 크기 (생김새는 그대로, 조금 크게)
 
@@ -92,36 +92,6 @@ export class YardScene {
     this.bg = art.bg; this.fg = art.fg;
     const app = document.querySelector('#app');
     if (app) app.dataset.time = this.time; // 마당 아래 빈 곳도 같은 색으로
-  }
-  // 저녁·밤에는 오두막 창문에 불이 켜져요
-  windowLight() {
-    if (this.time !== 'night' && this.time !== 'evening') return;
-    const c = this.bctx;
-    for (const p of WINDOW_PANES) {
-      const a = this.L.at(p.x, p.y), b = this.L.at(p.x + p.w, p.y + p.h);
-      c.fillStyle = PAL.glow; c.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
-      c.fillStyle = PAL.cream; c.fillRect(a.x, a.y, Math.max(1, Math.floor((b.x - a.x) / 2)), Math.max(1, Math.floor((b.y - a.y) / 2)));
-    }
-  }
-  // 해가 지면 지붕 위 하늘에 초승달과 별이 떠요 (저녁에는 별이 조금만)
-  nightSky() {
-    if (this.time !== 'night' && this.time !== 'evening') return;
-    const c = this.bctx, L = this.L, top = this.skyTop + 4, bottom = Math.max(top + 24, L.at(0, 130).y);
-    const dot = (x, y, color, w = 1, h = 1) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
-    const mx = L.at(215, 0).x, my = Math.round(top + (bottom - top) * 0.36), r = 9;
-    const moon = (x, y) => x * x + y * y <= r * r && (x - 5) ** 2 + (y + 3) ** 2 > (r - 1) ** 2;
-    for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) {
-      if (moon(x, y)) dot(mx + x, my + y, x + y < -5 ? PAL.fur : PAL.glow);
-      else if (moon(x - 1, y) || moon(x + 1, y) || moon(x, y - 1) || moon(x, y + 1)) dot(mx + x, my + y, PAL.ember);
-    }
-    // [가로(배경 그림 좌표), 하늘 안의 세로 비율, 크기]
-    const stars = [[300, .12, 2], [150, .62, 1], [345, .5, 1], [505, .18, 2], [560, .66, 1], [255, .8, 0], [470, .55, 0], [120, .2, 0], [390, .06, 0], [530, .9, 0], [180, .95, 0], [290, .36, 0]];
-    stars.slice(0, this.time === 'night' ? stars.length : 5).forEach(([ax, v, size], i) => {
-      const x = L.at(ax, 0).x, y = Math.round(top + (bottom - top) * v), n = Math.sin(this.t * 1.4 + i * 2.3) > -0.3 ? size : Math.max(0, size - 1);
-      if (!n) { dot(x - 1, y, PAL.glow, 3, 1); dot(x, y - 1, PAL.glow, 1, 3); dot(x, y, PAL.fur); return; }
-      dot(x - n - 1, y, PAL.glow, n * 2 + 3, 1); dot(x, y - n - 1, PAL.glow, 1, n * 2 + 3);
-      dot(x - 1, y - 1, PAL.glow, 3, 3); dot(x - n, y, PAL.fur, n * 2 + 1, 1); dot(x, y - n, PAL.fur, 1, n * 2 + 1);
-    });
   }
   // 밤에는 반딧불이가 천천히 날아요
   fireflies() {
@@ -472,8 +442,8 @@ export class YardScene {
     c.drawImage(this.bg, 0, 0, this.buf.width, this.buf.height);
     const k = this.scale;
     c.setTransform(k, 0, 0, k, 0, 0);
-    this.windowLight();
-    this.nightSky();
+    drawWindowLight(this.bctx, this.L, this.time);
+    drawNightSky(this.bctx, this.L, this.skyTop, this.t, this.time);
     const spots = this.spots();
     const list = [
       ...this.game.state.decos.filter(d => d.placed).map(d => ({ y: this.L.iso(d.u, d.v).y, draw: () => this.drawDeco(d) })),
