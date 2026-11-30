@@ -1,10 +1,10 @@
-import { createStorage } from './storage.js?v=8660a1c135';
-import { Game } from './game.js?v=8660a1c135';
-import { YardScene } from './yard.js?v=8660a1c135';
-import { UI } from './ui.js?v=8660a1c135';
-import { itemURL, itemTileURL } from './sprites.js?v=8660a1c135';
-import { initBackNav } from './backnav.js?v=8660a1c135';
-import { showTitle } from './title.js?v=8660a1c135';
+import { createStorage } from './storage.js?v=ea43cb644b';
+import { Game } from './game.js?v=ea43cb644b';
+import { YardScene } from './yard.js?v=ea43cb644b';
+import { UI } from './ui.js?v=ea43cb644b';
+import { itemURL, itemTileURL } from './sprites.js?v=ea43cb644b';
+import { initBackNav } from './backnav.js?v=ea43cb644b';
+import { showTitle } from './title.js?v=ea43cb644b';
 
 const game = new Game(createStorage());
 await game.load();
@@ -29,7 +29,7 @@ function prewarm(items) {
 // 아이폰에서 누르는 순간 버튼이 바로 눌려 보이게
 document.addEventListener('touchstart', () => {}, { passive: true });
 // 화면 장식 그림은 처음에 한 번에 받아 둬요 (누를 때 늦게 나타나지 않게)
-for (const n of ['frame-a', 'frame-b', 'paper', 'slot-normal', 'slot-rare', 'slot-epic', 'slot-legend', 'scribble-sage', ...['paper', 'paper-b', 'cream', 'sage', 'straw', 'rose', 'glow'].map(c => `circle-${c}`)]) new Image().src = `assets/ui/${n}.png?v=8660a1c135`;
+for (const n of ['frame-a', 'frame-b', 'paper', 'slot-normal', 'slot-rare', 'slot-epic', 'slot-legend', 'scribble-sage', ...['paper', 'paper-b', 'cream', 'sage', 'straw', 'rose', 'glow'].map(c => `circle-${c}`)]) new Image().src = `assets/ui/${n}.png?v=ea43cb644b`;
 
 let drawnAt = 0, drawnW = 0;
 let last = performance.now();
@@ -56,5 +56,5 @@ window.addEventListener('pagehide', () => game.save());
 
 // 서비스 워커 (https 또는 localhost에서만 동작)
 if (!window.Capacitor && 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
-  navigator.serviceWorker.register('./sw.js?v=8660a1c135').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=ea43cb644b').catch(() => {});
 }

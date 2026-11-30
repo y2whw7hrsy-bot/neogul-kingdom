@@ -810,8 +810,8 @@ main { position: relative; flex: 1; min-height: 0; }
 /* 첫 안내: 눌러야 할 곳만 밝게 (블러 없이 어둡게 덮기) */
 .coach { position: absolute; inset: 0; z-index: 60; display: none; pointer-events: none; overflow: hidden; }
 .coach.show { display: block; }
-.coach.dim { background: rgba(24, 20, 19, .66); }
-.coach-ring { position: absolute; border: 3px solid var(--glow); border-radius: var(--r-m); box-shadow: 0 0 0 9999px rgba(24, 20, 19, .66); animation: coach-pulse 1s steps(2) infinite; } /* 바깥은 어둡게, 눌러야 할 곳만 환하게 */
+.coach-shade { position: absolute; inset: 0; background: rgba(24, 20, 19, .55); } /* 바깥만 어둡게: 뚫는 자리는 coach.js */
+.coach-ring { position: absolute; border: 3px solid var(--glow); border-radius: var(--r-m); animation: coach-pulse 1s steps(2) infinite; }
 .coach-arrow { position: absolute; width: 33px; height: 39px; margin: 0; image-rendering: pixelated; pointer-events: none; animation: coach-point .5s ease-in-out infinite alternate; }
 .coach-arrow.up { animation-name: coach-point-up; }
 @keyframes coach-point { from { transform: translateY(-9px); } to { transform: translateY(0); } }
@@ -959,7 +959,8 @@ img { max-width: 100%; }
 .sell-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 6px; padding: 2px; }
 .sell-item { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; align-self: start; }
 .sell-face { position: relative; display: block; width: 100%; aspect-ratio: 1; }
-.sell-face .sell-pic { position: absolute; top: 7px; left: 7px; width: calc(100% - 14px); height: calc(100% - 14px); object-fit: contain; }
+.sell-face .sell-pic { position: absolute; top: 5px; left: 7px; width: calc(100% - 14px); height: calc(100% - 19px); object-fit: contain; } /* 아래는 개수 자리 */
+.sell-face .ms-n { right: 4px; bottom: 3px; background: none; } /* 가진 개수: 가방과 같은 모양, 칸 오른쪽 아래 */
 .sell-item b { font-weight: 600; font-size: 10px; line-height: 1.3; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .sell-item.full { opacity: .45; }
 

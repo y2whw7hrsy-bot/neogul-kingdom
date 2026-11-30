@@ -1,20 +1,20 @@
 // DOM UI v6: 독 [마당][뽑기][방][산책][상점] + 마당 사이드(도토리 · 출석 · 가방),
 // 컴팩트 뽑기(확률 표기 없음), 너구리 도감(상세·별명), 가방(전체/발판/이펙트/악세서리 · 꾸미기 미리보기·저장 · 도토리 교환).
-import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH, CROPS } from './data.js?v=8660a1c135';
-import { PAL } from './palette.js?v=8660a1c135';
-import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH, pouchURL } from './sprites.js?v=8660a1c135';
-import { $, esc, img, setHTML, secH, fmtLeft, repaint } from './uikit.js?v=8660a1c135';
-import { lifeUI } from './lifeui.js?v=8660a1c135';
-import { coachUI } from './coach.js?v=8660a1c135';
-import { drawFx } from './fxmotion.js?v=8660a1c135';
-import { goldUI } from './goldshop.js?v=8660a1c135';
-import { legalUI } from './legal.js?v=8660a1c135';
-import { oddsUI } from './odds.js?v=8660a1c135';
-import { revealUI } from './reveal.js?v=8660a1c135';
-import { FishingGame } from './fishing.js?v=8660a1c135';
-import { j } from './game.js?v=8660a1c135';
-import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=8660a1c135';
-import { roomSet, missingNames } from './roomset.js?v=8660a1c135';
+import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH, CROPS } from './data.js?v=ea43cb644b';
+import { PAL } from './palette.js?v=ea43cb644b';
+import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH, pouchURL } from './sprites.js?v=ea43cb644b';
+import { $, esc, img, setHTML, secH, fmtLeft, repaint } from './uikit.js?v=ea43cb644b';
+import { lifeUI } from './lifeui.js?v=ea43cb644b';
+import { coachUI } from './coach.js?v=ea43cb644b';
+import { drawFx } from './fxmotion.js?v=ea43cb644b';
+import { goldUI } from './goldshop.js?v=ea43cb644b';
+import { legalUI } from './legal.js?v=ea43cb644b';
+import { oddsUI } from './odds.js?v=ea43cb644b';
+import { revealUI } from './reveal.js?v=ea43cb644b';
+import { FishingGame } from './fishing.js?v=ea43cb644b';
+import { j } from './game.js?v=ea43cb644b';
+import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=ea43cb644b';
+import { roomSet, missingNames } from './roomset.js?v=ea43cb644b';
 
 const ui = (id, scale = 2, cls = 'ico-s') => img(iconURL('ui', id, scale), cls);
 const rarTag = r => `<span class="rar rar-${r}">${RARITY[r].name}</span>`;
@@ -579,7 +579,7 @@ export class UI {
     if (key[0] === 'g') return { id, goods: true, name: GOODS[id].name, price: GOODS[id].price, max: g.goodsCount(id), pic: goodURL(id, 3) };
     if (key[0] === 's') return { id, seed: true, name: `${GOODS[id].name} 씨앗`, price: CROPS[id].sell, max: g.seedCount(id), pic: pouchURL(id) };
     const it = ITEMS[id];
-    return { id, it, name: it.name, price: EXCHANGE[it.rarity], max: g.exchangeable(id), pic: itemTileURL(it) };
+    return { id, it, name: it.name, price: EXCHANGE[it.rarity], max: g.exchangeable(id), have: g.count(id), pic: itemTileURL(it) };
   }
   // 가진 수가 줄었으면 담은 것도 맞춰 줄여요
   cartList() {
@@ -622,8 +622,8 @@ export class UI {
       <div class="sell-bulk"><button class="btn mini ghost" data-act="cart-bulk" ${more ? '' : 'disabled'}>${goodsTab ? '바구니 모두 담기' : '겹치는 것 담기'}</button></div>
       <div class="sell-grid">${keys.map(key => {
         const e = this.sellInfo(key), full = (this.shop.cart[key] || 0) >= e.max;
-        return `<button class="sell-item tap ${full ? 'full' : ''}" data-act="cart-add" data-key="${key}" aria-label="${e.name} 담기">
-          <span class="card sell-face">${img(e.pic, 'sell-pic')}</span><b>${e.name}</b></button>`;
+        return `<button class="sell-item tap ${full ? 'full' : ''}" data-act="cart-add" data-key="${key}" aria-label="${e.name} ${e.have ?? e.max}개, 담기">
+          <span class="card sell-face">${img(e.pic, 'sell-pic')}<span class="ms-n">x${e.have ?? e.max}</span></span><b>${e.name}</b></button>`;
       }).join('')}</div>`
       : `<p class="sub empty">${goodsTab ? '낚시, 텃밭, 마실에서 얻은 물건과 씨앗이 여기에 담겨요.' : '팔 물건이 아직 없구먼.'}</p>`);
   }

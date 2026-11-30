@@ -3,8 +3,8 @@
 //   belly: 배 털 색      tufts: 털결          pattern: [무늬, 색]   brow: [무늬, 색] (모자가 없을 때 이마)
 //   tail: { ring, tip }  paws: 손 색          collar: [끈 색, 장식] waves: [색, …] (아랫배 물결 띠)
 //   ears: 귀 끝 색       glints: 주변 반짝임 색
-import { PAL } from './palette.js?v=8660a1c135';
-import { fromMap } from './pixel.js?v=8660a1c135';
+import { PAL } from './palette.js?v=ea43cb644b';
+import { fromMap } from './pixel.js?v=ea43cb644b';
 
 // 작은 무늬 (X = 고른 색)
 const STAMPS = {

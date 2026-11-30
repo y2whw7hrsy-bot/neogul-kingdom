@@ -1,5 +1,5 @@
 // 세이브 데이터 구조 v3 (시즌 캡슐 · 꾸미기)
-import { slotOf, START_ACORNS, STARTERS, ITEMS, YARD_MAX, ROOM_MAX, EXCHANGE, PLOTS, NICK_ADJ, NICK_COLOR, CROPS, GOODS } from './data.js?v=8660a1c135';
+import { slotOf, START_ACORNS, STARTERS, ITEMS, YARD_MAX, ROOM_MAX, EXCHANGE, PLOTS, NICK_ADJ, NICK_COLOR, CROPS, GOODS } from './data.js?v=ea43cb644b';
 
 export function randomNick() {
   const p = a => a[Math.floor(Math.random() * a.length)];

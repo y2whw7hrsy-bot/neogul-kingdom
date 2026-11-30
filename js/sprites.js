@@ -1,14 +1,14 @@
 // 도트 그래픽 생성기: 너구리 스프라이트(표정/포즈/성장/개체차), 먹이·소품·재료 아이콘, 마당 배경.
-import { PAL } from './palette.js?v=8660a1c135';
-import { Grid, fromMap, mulberry32 } from './pixel.js?v=8660a1c135';
-import { ITEMS, FURNI, NPCS, RARITY, FISH } from './data.js?v=8660a1c135';
-import { furniGrid, swatchGrid } from './furniture.js?v=8660a1c135';
-import { wallHD } from './art_croissant.js?v=8660a1c135';
-import { fxGrid, fxIcon } from './fxart.js?v=8660a1c135';
-import { MUSHROOMS } from './fairyring.js?v=8660a1c135';
-import { paintDeco } from './racdeco.js?v=8660a1c135';
-import { accLayer, accIcon, bgHD, floorHD, goodGrid, soilGrid, pouchGrid, yardArtGrid, uiArtGrid, arrowGrid } from './art.js?v=8660a1c135';
-import { fishGrid } from './fishart.js?v=8660a1c135';
+import { PAL } from './palette.js?v=ea43cb644b';
+import { Grid, fromMap, mulberry32 } from './pixel.js?v=ea43cb644b';
+import { ITEMS, FURNI, NPCS, RARITY, FISH } from './data.js?v=ea43cb644b';
+import { furniGrid, swatchGrid } from './furniture.js?v=ea43cb644b';
+import { wallHD } from './art_croissant.js?v=ea43cb644b';
+import { fxGrid, fxIcon } from './fxart.js?v=ea43cb644b';
+import { MUSHROOMS } from './fairyring.js?v=ea43cb644b';
+import { paintDeco } from './racdeco.js?v=ea43cb644b';
+import { accLayer, accIcon, bgHD, floorHD, goodGrid, soilGrid, pouchGrid, yardArtGrid, uiArtGrid, arrowGrid } from './art.js?v=ea43cb644b';
+import { fishGrid } from './fishart.js?v=ea43cb644b';
 
 const cache = new Map();
 function cached(key, make) {
@@ -646,7 +646,7 @@ export function fishCanvas(id, frame = 0) {
   const f = ((Math.floor(frame) % 4) + 4) % 4; // 항상 0~3
   return cached(`fi${id}${f}`, () => fishGrid(id, soft, f).toCanvas());
 }
-// 물고기는 두 배 세밀한 그림(fishart.js?v=8660a1c135)이라 절반 배율로 구워요
+// 물고기는 두 배 세밀한 그림(fishart.js?v=ea43cb644b)이라 절반 배율로 구워요
 export function goodURL(key, scale = 3) {
   return cached(`gu${key}${scale}`, () => (FISH[key] ? fishGrid(key, soft, 1).toCanvas(Math.ceil(scale / 2)) : goodGrid(key, soft).toCanvas(scale)).toDataURL());
 }

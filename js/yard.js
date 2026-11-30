@@ -1,10 +1,10 @@
 // 마당 장면: 캔버스 정수배 렌더링, 너구리 행동/표정, 파티클, 터치 입력.
-import { PAL } from './palette.js?v=8660a1c135';
-import { raccoonCanvas, iconCanvas, bgSprite, goodCanvas, yardArtCanvas, mushroomCanvas, accLook, RW, RH, RCX, RFOOT } from './sprites.js?v=8660a1c135';
-import { makeYardBg, yardLayout, timeOfDay, drawWindowLight, drawNightSky } from './terrain.js?v=8660a1c135';
-import { drawFx } from './fxmotion.js?v=8660a1c135';
-import { ITEMS, YARD_AREA } from './data.js?v=8660a1c135';
-import { FAIRY } from './fairyring.js?v=8660a1c135';
+import { PAL } from './palette.js?v=ea43cb644b';
+import { raccoonCanvas, iconCanvas, bgSprite, goodCanvas, yardArtCanvas, mushroomCanvas, accLook, RW, RH, RCX, RFOOT } from './sprites.js?v=ea43cb644b';
+import { makeYardBg, yardLayout, timeOfDay, drawWindowLight, drawNightSky } from './terrain.js?v=ea43cb644b';
+import { drawFx } from './fxmotion.js?v=ea43cb644b';
+import { ITEMS, YARD_AREA } from './data.js?v=ea43cb644b';
+import { FAIRY } from './fairyring.js?v=ea43cb644b';
 
 const RK = 1.125; // 마당 너구리 크기 (생김새는 그대로, 조금 크게)
 

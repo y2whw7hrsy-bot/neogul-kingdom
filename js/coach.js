@@ -1,8 +1,9 @@
 // 첫 안내: 실제 화면의 버튼을 밝게 비추고, 눌러서 따라가게 해요. UI 에 합쳐서 써요 (this = ui).
 // 단계: target 눌러야 할 곳(요소 또는 canvas 안의 네모), done 이 참이 되면 다음으로, next 가 있으면 말풍선 버튼으로 다음.
-import { ATTEND_REWARDS, YARD_AREA, BUNDLE, SLOTS, ITEMS, MERCHANT, FISH_DAILY } from './data.js?v=8660a1c135';
-import { $, setHTML } from './uikit.js?v=8660a1c135';
-import { raccoonURL, arrowURL } from './sprites.js?v=8660a1c135';
+//   show: 어둡게 하지 않고 보여 줄 곳(받은 아이템·바뀐 모습), clear: 화면 전체를 밝게.
+import { ATTEND_REWARDS, YARD_AREA, BUNDLE, SLOTS, ITEMS, MERCHANT, FISH_DAILY } from './data.js?v=ea43cb644b';
+import { $, setHTML } from './uikit.js?v=ea43cb644b';
+import { raccoonURL, arrowURL } from './sprites.js?v=ea43cb644b';
 
 const el = s => () => document.querySelector(s);
 const modalOpen = () => $('#modal').classList.contains('show');
@@ -10,6 +11,7 @@ const side = name => el(`.side [data-act="${name}"]`);
 const tab = name => el(`.tabbar button[data-tab="${name}"]`);
 const closeX = el('#modal .modal-head [data-act="close-modal"]');
 const emptyPlot = u => u.game.state.garden.findIndex(p => !p);
+const PANEL = '#modal.show .modal-panel';
 const WINDOWS = '#modal.show .modal-panel, #dress.show .bag-panel, #bag.show .bag-panel, #fishing.show .mg-panel, #gacha.show .gacha-card.show';
 
 // 처음 안내는 짧게: 꾸러미 → 첫 뽑기 → 꾸미기. 나머지는 그 기능을 처음 열 때 하나씩 알려 줘요 (CHAPTERS)
@@ -20,7 +22,7 @@ const STEPS = [
   // 꾸러미
   { title: '선물 꾸러미', body: '마당에 놓인 꾸러미를 눌러보세요!', tab: 'yard', omit: gotBundle, skip: gotBundle,
     target: u => u.bundleRect(), done: gotBundle },
-  { title: '첫 선물이에요', body: `도토리 ${BUNDLE.acorns}개와 텃밭 씨앗을 받았어요. 버튼을 눌러보세요!`, omit: gotBundle, skip: () => !modalOpen(),
+  { title: '첫 선물이에요', body: `도토리 ${BUNDLE.acorns}개와 텃밭 씨앗을 받았어요. 버튼을 눌러보세요!`, show: PANEL, omit: gotBundle, skip: () => !modalOpen(),
     target: el('#modal .btn[data-act="close-modal"]'), done: () => !modalOpen() },
   // 캡슐
   { title: '캡슐', body: '아래의 캡슐을 눌러보세요!', target: tab('gacha'), done: u => u.tab === 'gacha' },
@@ -29,20 +31,20 @@ const STEPS = [
   { title: '첫 뽑기는 무료!', body: '1회 버튼을 눌러보세요! 다음부터는 도토리로 새 아이템과 너구리를 만날 수 있어요.', tab: 'gacha', free: true, omit: pulled,
     enter: u => { if (!u.boxId) u.boxId = u.currentBox().id; },
     skip: pulled, target: el('#tab-gacha [data-act="pull"][data-n="1"]'), done: pulled },
-  { title: '아이템이 도착했어요', body: '받은 아이템은 가방에 쏙 담겨요. 닫기를 눌러보세요!', omit: pulled, skip: () => !$('#gacha.show'),
+  { title: '아이템이 도착했어요', body: '받은 아이템은 가방에 쏙 담겨요. 닫기를 눌러보세요!', show: '#gacha .gacha-stage', omit: pulled, skip: () => !$('#gacha.show'),
     target: el('#gacha .gacha-card.show [data-act="gacha-close"]'), done: () => !$('#gacha.show') },
   // 다시 보기: 무료 뽑기는 이미 했으니 설명만
   { title: '캡슐을 뽑아요', body: '캡슐을 고르면 도토리로 새 아이템과 너구리를 만날 수 있어요.', tab: 'gacha', omit: u => !pulled(u), next: '알겠어요' },
   // 너구리 꾸미기
-  { title: '마당으로', body: '아래의 마당을 눌러 돌아가 볼까요?', target: tab('yard'), done: u => u.tab === 'yard' },
+  { title: '마당으로', body: '아래의 마당을 눌러 돌아가 볼까요?', show: '#tab-gacha .inner', target: tab('yard'), done: u => u.tab === 'yard' },
   { title: '꾸미기 버튼', body: '오른쪽의 너구리 얼굴이 꾸미기예요. 눌러보세요!', tab: 'yard', target: side('dress'), done: u => u.dress.open },
-  { title: '아이템을 입혀요', body: '위에서 너구리를 고를 수 있어요. 지금은 밝게 표시된 아이템을 눌러서 입혀보세요!', open: 'dress',
+  { title: '아이템을 입혀요', body: '위에서 너구리를 고를 수 있어요. 지금은 밝게 표시된 아이템을 눌러서 입혀보세요!', open: 'dress', show: '#dress .dress-img',
     omit: u => pulled(u) && !u.hasWearable(), skip: u => !u.wearable(),
     enter: u => { u.coachWorn = JSON.stringify(u.game.state.equip); u.dress.cat = 'all'; u.renderDress(); },
     target: u => u.wearable(), done: u => JSON.stringify(u.game.state.equip) !== u.coachWorn },
-  { title: '꾸미기 끝', body: '발판·이펙트·악세서리를 하나씩 입힐 수 있고, 다시 누르면 벗어요. X를 눌러 닫아요.', skip: u => !u.dress.open,
+  { title: '꾸미기 끝', body: '발판·이펙트·악세서리를 하나씩 입힐 수 있고, 다시 누르면 벗어요. X를 눌러 닫아요.', show: '#dress .bag-panel', skip: u => !u.dress.open,
     target: el('#dress [data-act="dress-close"]'), done: u => !u.dress.open },
-  { title: '준비 끝!', body: '달력·퀘스트·텃밭·우물·표지판은 처음 눌러 보면 그때 알려 줄게요. 마음껏 놀아요!', tab: 'yard', next: '시작하기' },
+  { title: '준비 끝!', body: '달력·퀘스트·텃밭·우물·표지판은 처음 눌러 보면 그때 알려 줄게요. 마음껏 놀아요!', tab: 'yard', clear: true, next: '시작하기' },
 ];
 
 // 처음 열 때 나오는 안내: when 이 참이 되면 한 번만 시작해요
@@ -50,24 +52,24 @@ const CHAPTERS = {
   attend: { when: () => !!$('#modal.show .stamp-grid'), steps: [
     { title: '도장 콕!', body: `하루 한 번 도장을 콕 찍으면 도토리를 받아요. 7일째는 ${ATTEND_REWARDS[6]}개! 도장판은 월요일마다 새로 열려요.`,
       omit: u => !u.game.canAttend(), skip: u => !u.game.canAttend() || !modalOpen(), target: el('#modal [data-act="attend-claim"]'), done: u => !u.game.canAttend() || !modalOpen() },
-    { title: '출석 체크', body: '내일도 잊지 말고 놀러 와요! X를 눌러 닫아요.', skip: () => !modalOpen(), target: closeX, done: () => !modalOpen() },
+    { title: '출석 체크', body: '내일도 잊지 말고 놀러 와요! X를 눌러 닫아요.', show: PANEL, skip: () => !modalOpen(), target: closeX, done: () => !modalOpen() },
   ] },
   quest: { when: () => !!$('#modal.show .quest'), steps: [
-    { title: '오늘의 퀘스트', body: '매일 새로 열려요. 퀘스트를 마친 뒤 보상받기를 누르면 도토리를 받아요.', next: '알겠어요' },
+    { title: '오늘의 퀘스트', body: '매일 새로 열려요. 퀘스트를 마친 뒤 보상받기를 누르면 도토리를 받아요.', show: PANEL, next: '알겠어요' },
   ] },
   garden: { when: () => !!$('#modal.show .garden-bed'), steps: [
     { title: '씨앗 고르기', body: '아래에서 당근 씨앗을 골라보세요!', omit: u => !u.game.seedCount('carrot') || emptyPlot(u) < 0 || u.gardenSel === 'carrot', skip: u => !u.game.seedCount('carrot') || emptyPlot(u) < 0 || !$('#modal.show .garden-bed'),
       target: el('#modal [data-act="seed"][data-id="carrot"]'), done: u => u.gardenSel === 'carrot' || !modalOpen() },
-    { title: '땅에 뿌리기', body: '밝게 표시된 흙을 눌러서 심어보세요!', omit: u => !u.game.seedCount('carrot') || emptyPlot(u) < 0, skip: u => u.gardenSel !== 'carrot' || emptyPlot(u) < 0 || !modalOpen(),
+    { title: '땅에 뿌리기', body: '밝게 표시된 흙을 눌러서 심어보세요!', show: '#modal .garden-bed', omit: u => !u.game.seedCount('carrot') || emptyPlot(u) < 0, skip: u => u.gardenSel !== 'carrot' || emptyPlot(u) < 0 || !modalOpen(),
       enter: u => { u.coachPlot = emptyPlot(u); }, target: u => document.querySelector(`#modal [data-act="soil"][data-i="${u.coachPlot}"]`), done: u => !!u.game.state.garden[u.coachPlot] || !modalOpen() },
-    { title: '텃밭', body: '시간이 지나면 자라고, 다 자라면 눌러서 수확해요. 물은 안 줘도 되고, 씨앗은 마실에서 가져와요.', next: '알겠어요' },
+    { title: '텃밭', body: '시간이 지나면 자라고, 다 자라면 눌러서 수확해요. 물은 안 줘도 되고, 씨앗은 마실에서 가져와요.', show: PANEL, next: '알겠어요' },
   ] },
   well: { when: () => !!$('#fishing.show'), steps: [
-    { title: '우물 낚시', body: `입질이 오면 화면을 꾹 눌러 막대를 움직여요. 등급은 위의 ?에서 봐요. 하루 ${FISH_DAILY}마리까지!`,
+    { title: '우물 낚시', body: `입질이 오면 화면을 꾹 눌러 막대를 움직여요. 등급은 위의 ?에서 봐요. 하루 ${FISH_DAILY}마리까지!`, show: '#fishing .mg-panel',
       skip: () => !$('#fishing.show'), next: '알겠어요' },
   ] },
   sign: { when: () => !!$('#modal.show .speech'), steps: [
-    { title: '떠돌이 너구리', body: `매일 ${MERCHANT.hour}:00부터 한 시간 동안 수레 옆에 와요. 작물과 물고기를 넘기면 도토리를 넉넉히 줘요.`, next: '알겠어요' },
+    { title: '떠돌이 너구리', body: `매일 ${MERCHANT.hour}:00부터 한 시간 동안 수레 옆에 와요. 작물과 물고기를 넘기면 도토리를 넉넉히 줘요.`, show: PANEL, next: '알겠어요' },
   ] },
 };
 
@@ -201,7 +203,6 @@ export const coachUI = {
       rect = t.getBoundingClientRect();
     }
 
-    box.classList.toggle('dim', !rect);
     ring.style.display = rect ? 'block' : 'none';
     if (rect) { // 강조 테두리는 눌러야 할 곳 안쪽에, 그것을 담은 칸 밖으로 나가지 않게
       let { left, top, right, bottom } = rect;
@@ -212,6 +213,7 @@ export const coachUI = {
       }
       Object.assign(ring.style, { left: `${left - app.left}px`, top: `${top - app.top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
     }
+    this.coachShade(s, app, rect && ring.getBoundingClientRect());
 
     let top = win ? winTop : aboveDock;
     if (!win && !panel && rect) { // 마당: 아래 자리가 눌러야 할 곳을 가리면 그 위로
@@ -227,6 +229,24 @@ export const coachUI = {
     }
     card.style.top = `${Math.round(top)}px`;
     this.coachPoint(rect, app, top, h, hudTop);
+  },
+  // 바깥을 어둡게 덮되, 눌러야 할 곳과 보여 줄 곳(show)은 뚫어서 밝게 둬요
+  coachShade(s, app, ringRect) {
+    const shade = $('#coach .coach-shade');
+    shade.style.display = s.clear ? 'none' : 'block';
+    if (s.clear) return;
+    const shown = s.show ? document.querySelector(s.show)?.getBoundingClientRect() : null;
+    let holes = [ringRect, shown].filter(r => r && r.width > 0 && r.height > 0);
+    // 한 곳이 다른 곳 안에 있으면 큰 것만 (겹쳐 뚫으면 다시 어두워져요)
+    const inside = (a, b) => a.left >= b.left - 4 && a.top >= b.top - 4 && a.right <= b.right + 4 && a.bottom <= b.bottom + 4;
+    holes = holes.filter((a, i) => !holes.some((b, k) => k !== i && inside(a, b)));
+    const n = v => Math.round(v * 10) / 10;
+    const hole = r => {
+      const x = r.left - app.left, y = r.top - app.top, w = r.width, h = r.height, q = Math.min(16, w / 2, h / 2);
+      return `M${n(x + q)} ${n(y)}h${n(w - q * 2)}a${n(q)} ${n(q)} 0 0 1 ${n(q)} ${n(q)}v${n(h - q * 2)}a${n(q)} ${n(q)} 0 0 1 ${n(-q)} ${n(q)}h${n(q * 2 - w)}a${n(q)} ${n(q)} 0 0 1 ${n(-q)} ${n(-q)}v${n(q * 2 - h)}a${n(q)} ${n(q)} 0 0 1 ${n(q)} ${n(-q)}z`;
+    };
+    const path = `path(evenodd, "M0 0H${n(app.width)}V${n(app.height)}H0Z${holes.map(hole).join('')}")`;
+    if (shade._path !== path) shade.style.clipPath = shade._path = path;
   },
   // 빨간 화살표: 눌러야 할 곳 위에서 콕콕. 위가 좁거나 말풍선에 가리면 아래에서 위로 가리켜요
   coachPoint(rect, app, cardTop, cardH, hudTop) {

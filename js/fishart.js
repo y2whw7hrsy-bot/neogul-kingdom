@@ -1,6 +1,6 @@
 // 우물 물고기 4종의 작고 날렵한 도트 (24×16, 머리가 왼쪽). 황금 잉어는 작은 왕관과 반짝이를 둘러요.
-import { Grid } from './pixel.js?v=8660a1c135';
-import { PAL } from './palette.js?v=8660a1c135';
+import { Grid } from './pixel.js?v=ea43cb644b';
+import { PAL } from './palette.js?v=ea43cb644b';
 
 export const FISH_W = 24, FISH_H = 16;
 

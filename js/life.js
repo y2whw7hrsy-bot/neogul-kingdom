@@ -1,5 +1,5 @@
 // 생활 규칙: 매일 퀘스트 · 텃밭 · 낚시 · 보물 상인 · 너구리 마실. Game 에 합쳐서 써요 (this = game).
-import { GOODS, GOLD_NAME, CROPS, PLOTS, FISH, FISH_DAILY, BUNDLE, MERCHANT, WALK, QUESTS, YARD_AREA, ITEMS } from './data.js?v=8660a1c135';
+import { GOODS, GOLD_NAME, CROPS, PLOTS, FISH, FISH_DAILY, BUNDLE, MERCHANT, WALK, QUESTS, YARD_AREA, ITEMS } from './data.js?v=ea43cb644b';
 
 const MIN = 60000;
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));

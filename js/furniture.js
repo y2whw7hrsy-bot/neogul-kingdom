@@ -1,8 +1,8 @@
 // 가구 도트: 캡슐마다 다른 모양·색 + 1px 부드러운 외곽선. 크기와 놓는 곳(벽/바닥)은 data.js의 FURNI 표에서.
-import { PAL } from './palette.js?v=8660a1c135';
-import { Grid } from './pixel.js?v=8660a1c135';
-import { FURNI } from './data.js?v=8660a1c135';
-import { HD_FURNI } from './art_croissant.js?v=8660a1c135';
+import { PAL } from './palette.js?v=ea43cb644b';
+import { Grid } from './pixel.js?v=ea43cb644b';
+import { FURNI } from './data.js?v=ea43cb644b';
+import { HD_FURNI } from './art_croissant.js?v=ea43cb644b';
 
 // 색 → [밝음, 중간, 그늘]
 const TONES = {
@@ -71,7 +71,7 @@ const ART = {
     dots(g, [[4, 8], [8, 10], [5, 13], [7, 6]], P.fur); dots(g, [[3, 15], [8, 14]], P.sprout); g.rect(2, 7, 1, 7, P.fur); g.rect(2, 18, 8, 1, P.moss); },
 };
 
-// soft: 외곽선 색 고르기 (sprites.js?v=8660a1c135)
+// soft: 외곽선 색 고르기 (sprites.js?v=ea43cb644b)
 export function furniGrid(type, soft) {
   const f = FURNI[type], k = f.hd ? 2 : 1, g = new Grid(f.w * k, f.h * k);
   if (f.hd) { HD_FURNI[type](g, soft); return g; } // 세밀한 가구는 2배 해상도 (조각마다 외곽선이 있어요)

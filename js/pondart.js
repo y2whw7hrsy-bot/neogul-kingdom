@@ -1,6 +1,6 @@
 // 우물 연못: 크레파스로 칠한 동화 삽화 느낌의 도트 (150×110). 한 번 그려 두고 다시 써요.
-import { Grid, mulberry32 } from './pixel.js?v=8660a1c135';
-import { PAL } from './palette.js?v=8660a1c135';
+import { Grid, mulberry32 } from './pixel.js?v=ea43cb644b';
+import { PAL } from './palette.js?v=ea43cb644b';
 
 export const POND_W = 150, POND_H = 110;
 export const POND = { cx: 74, cy: 58, rx: 54, ry: 34 };

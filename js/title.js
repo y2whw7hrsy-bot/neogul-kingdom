@@ -1,8 +1,8 @@
 // 앱을 켜면 처음 보이는 타이틀 화면: 달밤의 마당 + 게임 이름 + 우리 너구리들. 누르면 마당으로 들어가요.
-import { PAL } from './palette.js?v=8660a1c135';
-import { Grid } from './pixel.js?v=8660a1c135';
-import { raccoonCanvas, RW, RH } from './sprites.js?v=8660a1c135';
-import { makeYardBg, yardLayout, drawNightSky, drawWindowLight } from './terrain.js?v=8660a1c135';
+import { PAL } from './palette.js?v=ea43cb644b';
+import { Grid } from './pixel.js?v=ea43cb644b';
+import { raccoonCanvas, RW, RH } from './sprites.js?v=ea43cb644b';
+import { makeYardBg, yardLayout, drawNightSky, drawWindowLight } from './terrain.js?v=ea43cb644b';
 
 const TITLE_TIME = 'night';
 
@@ -36,7 +36,7 @@ export function showTitle() {
   // 마당 그림·글씨체·왕관이 모두 준비되기 전에는 켜지는 그림을 그대로 보여 줘요
   let loaded = false;
   const picture = src => Object.assign(new Image(), { src }).decode();
-  Promise.allSettled([picture('assets/yard_bg.png?v=8660a1c135'), picture('assets/yard_fg.png?v=8660a1c135'), document.fonts?.load('700 60px "Cafe24 Ssurround"', '너굴 왕국'), crown.decode()])
+  Promise.allSettled([picture('assets/yard_bg.png?v=ea43cb644b'), picture('assets/yard_fg.png?v=ea43cb644b'), document.fonts?.load('700 60px "Cafe24 Ssurround"', '너굴 왕국'), crown.decode()])
     .then(() => { loaded = true; });
   let L = null, art = null, scale = 1, W = 0, H = 0, open = true;
   const resize = () => {
