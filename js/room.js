@@ -1,12 +1,12 @@
 // 너구리 방: 벽·바닥 그리기, 가구와 너구리를 앞뒤 순서대로 올리기, 손가락 위치로 가구 고르기.
-import { PAL } from './palette.js?v=1ed1ea8825';
-import { Grid } from './pixel.js?v=1ed1ea8825';
-import { ITEMS, FURNI } from './data.js?v=1ed1ea8825';
-import { furniGrid, surfaceGrid } from './furniture.js?v=1ed1ea8825';
-import { floorHD } from './art.js?v=1ed1ea8825';
-import { wallHD } from './art_croissant.js?v=1ed1ea8825';
-import { drawFx } from './fxmotion.js?v=1ed1ea8825';
-import { raccoonCanvas, bgSprite, soft, RW, RH } from './sprites.js?v=1ed1ea8825';
+import { PAL } from './palette.js?v=3c6e3f75f5';
+import { Grid } from './pixel.js?v=3c6e3f75f5';
+import { ITEMS, FURNI } from './data.js?v=3c6e3f75f5';
+import { furniGrid, surfaceGrid } from './furniture.js?v=3c6e3f75f5';
+import { floorHD } from './art.js?v=3c6e3f75f5';
+import { wallHD } from './art_croissant.js?v=3c6e3f75f5';
+import { drawFx } from './fxmotion.js?v=3c6e3f75f5';
+import { raccoonCanvas, bgSprite, soft, RW, RH } from './sprites.js?v=3c6e3f75f5';
 
 export const ROOM_W = 96, ROOM_H = 80, WALL_H = 44;
 const RAC_X = 34, RAC_Y = 49, RAC_FOOT = RAC_Y + 22;

@@ -1,13 +1,14 @@
 // 도트 그래픽 생성기: 너구리 스프라이트(표정/포즈/성장/개체차), 먹이·소품·재료 아이콘, 마당 배경.
-import { PAL } from './palette.js?v=1ed1ea8825';
-import { Grid, fromMap, mulberry32 } from './pixel.js?v=1ed1ea8825';
-import { ITEMS, FURNI, NPCS, RARITY } from './data.js?v=1ed1ea8825';
-import { furniGrid, swatchGrid } from './furniture.js?v=1ed1ea8825';
-import { wallHD } from './art_croissant.js?v=1ed1ea8825';
-import { fxGrid, fxIcon } from './fxart.js?v=1ed1ea8825';
-import { MUSHROOMS } from './fairyring.js?v=1ed1ea8825';
-import { paintDeco } from './racdeco.js?v=1ed1ea8825';
-import { accLayer, accIcon, bgHD, floorHD, goodGrid, soilGrid, pouchGrid, yardArtGrid, uiArtGrid } from './art.js?v=1ed1ea8825';
+import { PAL } from './palette.js?v=3c6e3f75f5';
+import { Grid, fromMap, mulberry32 } from './pixel.js?v=3c6e3f75f5';
+import { ITEMS, FURNI, NPCS, RARITY, FISH } from './data.js?v=3c6e3f75f5';
+import { furniGrid, swatchGrid } from './furniture.js?v=3c6e3f75f5';
+import { wallHD } from './art_croissant.js?v=3c6e3f75f5';
+import { fxGrid, fxIcon } from './fxart.js?v=3c6e3f75f5';
+import { MUSHROOMS } from './fairyring.js?v=3c6e3f75f5';
+import { paintDeco } from './racdeco.js?v=3c6e3f75f5';
+import { accLayer, accIcon, bgHD, floorHD, goodGrid, soilGrid, pouchGrid, yardArtGrid, uiArtGrid } from './art.js?v=3c6e3f75f5';
+import { fishGrid } from './fishart.js?v=3c6e3f75f5';
 
 const cache = new Map();
 function cached(key, make) {
@@ -641,7 +642,11 @@ export function bgSprite(it, frame = 0) {
 }
 export function fxPartCanvas(art, part) { return cached(`fp${art}${part}`, () => fxGrid(art, part, soft).toCanvas()); }
 export function goodCanvas(key) { return cached(`gc${key}`, () => goodGrid(key, soft).toCanvas()); }
-export function goodURL(key, scale = 3) { return cached(`gu${key}${scale}`, () => goodGrid(key, soft).toCanvas(scale).toDataURL()); }
+export function fishCanvas(id, frame = 0) { return cached(`fi${id}${frame % 4}`, () => fishGrid(id, soft, frame % 4).toCanvas()); }
+// 물고기는 두 배 세밀한 그림(fishart.js?v=3c6e3f75f5)이라 절반 배율로 구워요
+export function goodURL(key, scale = 3) {
+  return cached(`gu${key}${scale}`, () => (FISH[key] ? fishGrid(key, soft, 1).toCanvas(Math.ceil(scale / 2)) : goodGrid(key, soft).toCanvas(scale)).toDataURL());
+}
 
 export function soilURL(stage, crop) { return cached(`so${stage}${crop}`, () => soilGrid(stage, crop, soft).toCanvas(4).toDataURL()); }
 export function pouchURL(crop) { return cached(`po${crop}`, () => pouchGrid(crop, soft).toCanvas(4).toDataURL()); }

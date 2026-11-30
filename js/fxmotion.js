@@ -1,6 +1,6 @@
 // 이펙트 움직임: 이펙트마다 장식·반짝임의 위치와 모션이 달라요. 마당·방·꾸미기 미리보기가 함께 써요.
 // 좌표는 너구리 도트 기준 (x = 몸 가운데에서, y = 발끝에서 위로 음수). a = 투명도, s = 크기 배수, k = 장식 종류
-import { fxPartCanvas } from './sprites.js?v=1ed1ea8825';
+import { fxPartCanvas } from './sprites.js?v=3c6e3f75f5';
 
 const PX = 0.4; // 이펙트 도트 한 칸의 크기 (너구리 도트 기준) — 작을수록 세밀해요
 const { sin, cos, abs, PI } = Math;

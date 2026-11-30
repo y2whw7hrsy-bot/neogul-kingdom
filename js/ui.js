@@ -1,28 +1,26 @@
 // DOM UI v6: 독 [마당][뽑기][방][산책][상점] + 마당 사이드(도토리 · 출석 · 가방),
 // 컴팩트 뽑기(확률 표기 없음), 너구리 도감(상세·별명), 가방(전체/발판/이펙트/악세서리 · 꾸미기 미리보기·저장 · 도토리 교환).
-import {
-  ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX,
-  NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX,
-  KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, } from './data.js?v=1ed1ea8825';
-import { PAL } from './palette.js?v=1ed1ea8825';
-import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH } from './sprites.js?v=1ed1ea8825';
-import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=1ed1ea8825';
-import { lifeUI } from './lifeui.js?v=1ed1ea8825';
-import { coachUI } from './coach.js?v=1ed1ea8825';
-import { drawFx } from './fxmotion.js?v=1ed1ea8825';
-import { goldUI } from './goldshop.js?v=1ed1ea8825';
-import { legalUI } from './legal.js?v=1ed1ea8825';
-import { oddsUI } from './odds.js?v=1ed1ea8825';
-import { revealUI } from './reveal.js?v=1ed1ea8825';
-import { FishingGame } from './fishing.js?v=1ed1ea8825';
-import { j } from './game.js?v=1ed1ea8825';
-import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=1ed1ea8825';
+import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH } from './data.js?v=3c6e3f75f5';
+import { PAL } from './palette.js?v=3c6e3f75f5';
+import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH } from './sprites.js?v=3c6e3f75f5';
+import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=3c6e3f75f5';
+import { lifeUI } from './lifeui.js?v=3c6e3f75f5';
+import { coachUI } from './coach.js?v=3c6e3f75f5';
+import { drawFx } from './fxmotion.js?v=3c6e3f75f5';
+import { goldUI } from './goldshop.js?v=3c6e3f75f5';
+import { legalUI } from './legal.js?v=3c6e3f75f5';
+import { oddsUI } from './odds.js?v=3c6e3f75f5';
+import { revealUI } from './reveal.js?v=3c6e3f75f5';
+import { FishingGame } from './fishing.js?v=3c6e3f75f5';
+import { j } from './game.js?v=3c6e3f75f5';
+import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=3c6e3f75f5';
 
 const ui = (id, scale = 2, cls = 'ico-s') => img(iconURL('ui', id, scale), cls);
 const rarTag = r => `<span class="rar rar-${r}">${RARITY[r].name}</span>`;
 const rank = r => RARITY_ORDER.indexOf(r);
 const BAG_CATS = [['all', '전체'], ['floor', '발판'], ['fx', '이펙트'], ['acc', '악세서리'], ['furni', '가구'], ['raccoon', '너구리']];
 const SHOP_CATS = [...BAG_CATS, ['goods', '바구니']];
+const BAG_TABS = [...BAG_CATS, ['fish', '물고기']];
 const DRESS_CATS = [['all', '전체'], ['bg', '발판'], ['fx', '이펙트'], ['acc', '악세서리']];
 const ROOM_CATS = [['all', '전체'], ['wall', '벽지'], ['floor', '바닥재'], ['furni', '가구']];
 const isSurface = it => it.kind === 'floor' || it.kind === 'wall';
@@ -57,7 +55,7 @@ export class UI {
       const el = e.target.closest('[data-act]');
       if (el && !el.disabled) this.onAct(el.dataset.act, el.dataset);
     });
-    this.fishing = new FishingGame($('#fishing'), { onEnd: (won, fish) => this.fishingEnd(won, fish) });
+    this.fishing = new FishingGame($('#fishing'), { onBite: fish => this.fishingBite(fish), onEnd: (won, fish) => this.fishingEnd(won, fish) });
     $('#fishing .icon-btn img').src = iconURL('ui', 'close', 2);
     $('#dress .icon-btn img').src = iconURL('ui', 'close', 2);
     this.game.on(() => this.requestRender());
@@ -118,6 +116,7 @@ export class UI {
       case 'attend-claim': g.attend(); this.attendBoard(); break;
       case 'bag': this.closeModal(); this.openBag(); break;
       case 'quest': this.showQuests(); break;
+      case 'quest-claim': g.claimQuest(d.id); this.showQuests(); break;
       case 'dress': this.closeModal(); this.openDress(); break;
       // 메뉴
       case 'menu': this.showMenu(); break;
@@ -144,7 +143,7 @@ export class UI {
       case 'fishing': this.openFishing(); break;
       case 'fishing-start': this.startFishing(); break;
       case 'fishing-close': this.closeFishing(); break;
-      case 'fish-sell': g.sellGood(this.lastFish, 1); $('#fishing [data-act=fish-sell]').disabled = true; break;
+      case 'bag-fish': this.fishMenu(d.id); break;
       case 'walk-place': this.walkSel.place = d.v; this.renderWalk(); break;
       case 'walk-time': this.walkSel.minutes = Number(d.v); this.renderWalk(); break;
       case 'walk-pick': {
@@ -219,7 +218,7 @@ export class UI {
     const hint = $('#yard-hint');
     $('#place-banner').classList.remove('show');
     document.querySelector('[data-side-dot]')?.classList.toggle('on', g.canAttend());
-    document.querySelector('[data-quest-dot]')?.classList.toggle('on', Object.keys(g.daily().done).length < 3);
+    document.querySelector('[data-quest-dot]')?.classList.toggle('on', Object.keys(g.daily().claimed).length < 3); // 할 일이나 받을 보상이 남으면 점
     const showHint = st.tutorial && st.starter && st.pulls === 0;
     hint.classList.toggle('show', showHint);
     if (showHint) setHTML(hint, `<div class="hint-card px-box">
@@ -349,9 +348,22 @@ export class UI {
   catSeg(cats, cur, act) { return `<div class="seg bag-cats">${cats.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" data-act="${act}" data-cat="${k}">${l}</button>`).join('')}</div>`; }
   renderBag() {
     const cat = this.bag.cat, list = this.ownedItems(it => cat === 'all' || catOf(it) === cat);
-    setHTML($('#bag .bag-body'), `${this.catSeg(BAG_CATS, cat, 'bag-cat')}
-      ${list.length ? `<div class="mini-grid bag-grid">${list.map(it => this.tile(it, { act: 'bag-item' })).join('')}</div>`
-        : '<p class="sub empty">아직 모은 아이템이 없어요.<br>캡슐에서 만나 보세요!</p>'}`);
+    // 낚은 물고기도 가방에 (전체·물고기 탭), 높은 등급부터
+    const fish = cat === 'all' || cat === 'fish' ? Object.keys(FISH).reverse().filter(id => this.game.goodsCount(id) > 0) : [];
+    const tiles = [...fish.map(id => this.fishTile(id)), ...list.map(it => this.tile(it, { act: 'bag-item' }))];
+    setHTML($('#bag .bag-body'), `${this.catSeg(BAG_TABS, cat, 'bag-cat')}
+      ${tiles.length ? `<div class="mini-grid bag-grid">${tiles.join('')}</div>`
+        : `<p class="sub empty">${cat === 'fish' ? '아직 낚은 물고기가 없어요.<br>마당 우물에서 낚아 보세요!' : '아직 모은 아이템이 없어요.<br>캡슐에서 만나 보세요!'}</p>`}`);
+  }
+  fishTile(id) {
+    return `<button class="mini-slot tap r-${FISH[id].tone} has" data-act="bag-fish" data-id="${id}" aria-label="${GOODS[id].name}">
+      ${img(goodURL(id, 4), 'ms-pic')}<span class="ms-n">x${this.game.goodsCount(id)}</span></button>`;
+  }
+  fishMenu(id) {
+    this.modal(GOODS[id].name, `
+      <div class="center">${img(goodURL(id, 8), 'gc-pic fish-pic')}</div>
+      <div class="detail-tags"><span class="rar rar-${FISH[id].tone}">${FISH[id].grade}등급</span><span class="pill-tag">물고기</span><span class="pill-tag">보유 x${this.game.goodsCount(id)}</span></div>
+      <p class="sub center-text">상점의 너구리 영감에게 도토리 ${GOODS[id].price}개에 팔 수 있어요.</p>`);
   }
   itemMenu(id) {
     const g = this.game, it = ITEMS[id];

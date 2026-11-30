@@ -340,20 +340,33 @@ main { position: relative; flex: 1; min-height: 0; }
 .rarity-legend { background: rgba(59, 44, 37, .72); }
 
 /* 낚시 창 */
-.mg-panel { width: calc(100% - 24px); max-width: 420px; height: calc(100% - var(--safe-t) - var(--safe-b) - 40px); background: var(--cream); display: flex; flex-direction: column; padding: 10px; }
+.mg-panel { width: calc(100% - 24px); max-width: 420px; height: min(540px, calc(100% - var(--safe-t) - var(--safe-b) - 24px)); background: var(--cream); display: flex; flex-direction: column; padding: 10px; }
 .mg-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-s); font-size: 12px; }
 .mg-head > b { font-family: var(--font); font-size: 14px; font-weight: 600; }
 .mg-head > span { flex: 1; text-align: right; }
 .mg-head span b { font-size: 14px; }
-.mg-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 8px 0; }
-.mg-stage canvas { image-rendering: pixelated; touch-action: none; border: var(--u) solid var(--ink); }
-.mg-intro, .mg-result { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
-.mg-intro.show, .mg-result.show { display: flex; }
-.mg-card { background: var(--fur); padding: 14px; width: 80%; text-align: center; }
-.mg-card h3 { margin: 0 0 6px; font-weight: 600; }
-.mg-big { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 22px; margin: 6px 0; }
-.mg-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-.mg-ctrl .btn { margin-top: 0; min-height: 48px; font-size: 18px; touch-action: none; }
+.mg-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; touch-action: none; }
+.mg-pond { position: relative; flex: 1; min-height: 80px; }
+.mg-pond canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; border-radius: var(--r-l); }
+.mg-play { flex: none; height: 188px; position: relative; }
+.mg-view { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.mg-view.show { display: flex; }
+.mg-view .btn { margin: 0; }
+.mg-view > .btn { width: 100%; }
+.mg-view h3 { margin: 0; font-weight: 600; font-size: 17px; }
+.mg-view .sub { margin: 0; }
+.mg-say { margin: 0; font-weight: 700; font-size: 14px; }
+.fish-grades { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fish-grade { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; margin: 0; min-width: 0; }
+.fish-grade .ico-fish { width: 100%; max-width: 60px; height: 44px; }
+.fish-grade b { font-size: 11px; font-weight: 700; white-space: nowrap; letter-spacing: -.5px; }
+.fish-grade small { font-size: 11px; color: var(--wood); }
+.card.fish-grade.fish-legend { background-color: var(--c-glow) !important; }
+.reel-box { width: 100%; height: 76px; position: relative; }
+.reel-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; }
+.mg-view .ico-fish.big { width: 90px; height: 72px; }
+.mg-btns { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fish-pic { width: 150px; height: 120px; image-rendering: pixelated; }
 .seg3.two { grid-template-columns: 1fr 1fr; }
 
 /* ───────── v4: 상자 3개 · 꾸미기 ───────── */
@@ -448,7 +461,6 @@ main { position: relative; flex: 1; min-height: 0; }
 .preview-img { border-radius: var(--r-m); border: 2px solid var(--line); }
 .portrait { border-radius: var(--r-m); }
 .mg-panel { border-radius: var(--r-l); }
-.mg-stage canvas { border-radius: var(--r-m); border: 2px solid var(--line); }
 .card.pick { border-radius: var(--r-m); }
 .lvpips i { border-radius: 50%; border-color: var(--line); }
 .need { border-width: 1px; }
@@ -713,6 +725,8 @@ main { position: relative; flex: 1; min-height: 0; }
 .quest small { font-size: 11px; color: var(--wood); }
 .quest em { font-style: normal; display: flex; flex-direction: column; align-items: flex-end; font-size: 13px; }
 .quest em small { display: flex; align-items: center; gap: 2px; }
+.quest em { flex: none; gap: 3px; }
+.quest .quest-claim { width: auto; margin: 0; min-height: 34px; padding: 6px 12px; font-size: 12px; white-space: nowrap; }
 .merchant-img { width: 112px; height: 96px; }
 .speech { margin: 6px 0; padding: 10px 12px; border-radius: var(--r-m); background: var(--fur); border: 2px solid var(--line); text-align: center; font-weight: 600; }
 .need-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
@@ -746,13 +760,9 @@ main { position: relative; flex: 1; min-height: 0; }
 .parade-card p { margin: 0 0 8px; font-weight: 700; font-size: 15px; }
 .parade-card canvas { width: 100%; image-rendering: pixelated; border-radius: var(--r-m); border: 2px solid var(--line); }
 .gold-get { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; padding: 8px; border-radius: var(--r-m); background: var(--glow); }
-#fishing .mg-stage { touch-action: none; }
 #fishing .mg-panel { background: var(--cream); border-radius: 32px; padding: 14px; }
 .fish-count { font-style: normal; font-size: 12px; font-weight: 700; background: var(--fur); border: 2px solid var(--line); border-radius: var(--pill); padding: 4px 12px; display: inline-block; }
-#fishing .mg-stage canvas { border: 3px solid var(--line); border-radius: 36px; }
-#fishing .mg-card { border-radius: 28px; padding: 18px; }
 #fishing .btn { border-radius: var(--pill); }
-#fishing .mg-stage canvas { touch-action: none; }
 @media (max-width: 360px) { .tab-lbl { font-size: 10px; } .tab-ico { width: 34px; } .badge .lbl { display: none; } }
 @media (max-height: 640px) { .side { gap: 5px; } .side-btn { height: 52px; width: 52px; } .side-btn img { width: 23px; height: 23px; } .dress-img { max-height: 18vh; } }
 /* 작은 도트 아이템도 칸에 맞춰 크게 */

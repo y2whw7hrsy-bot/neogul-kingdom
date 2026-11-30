@@ -1,10 +1,10 @@
 // 마당 장면: 캔버스 정수배 렌더링, 너구리 행동/표정, 파티클, 터치 입력.
-import { PAL } from './palette.js?v=1ed1ea8825';
-import { raccoonCanvas, iconCanvas, bgSprite, goodCanvas, yardArtCanvas, mushroomCanvas, accLook, RW, RH, RCX, RFOOT } from './sprites.js?v=1ed1ea8825';
-import { makeYardBg, yardLayout } from './terrain.js?v=1ed1ea8825';
-import { drawFx } from './fxmotion.js?v=1ed1ea8825';
-import { ITEMS, YARD_AREA } from './data.js?v=1ed1ea8825';
-import { FAIRY } from './fairyring.js?v=1ed1ea8825';
+import { PAL } from './palette.js?v=3c6e3f75f5';
+import { raccoonCanvas, iconCanvas, bgSprite, goodCanvas, yardArtCanvas, mushroomCanvas, accLook, RW, RH, RCX, RFOOT } from './sprites.js?v=3c6e3f75f5';
+import { makeYardBg, yardLayout } from './terrain.js?v=3c6e3f75f5';
+import { drawFx } from './fxmotion.js?v=3c6e3f75f5';
+import { ITEMS, YARD_AREA } from './data.js?v=3c6e3f75f5';
+import { FAIRY } from './fairyring.js?v=3c6e3f75f5';
 
 const RK = 1.125; // 마당 너구리 크기 (생김새는 그대로, 조금 크게)
 
@@ -267,7 +267,7 @@ export class YardScene {
     this.burst(x, y, 'sparkle', 3);
     for (const e of this.ents) {
       if (e.state === 'walk') continue;
-      if (Math.hypot(e.x - x, e.y - y) < 40) { e.facing = x < e.x ? -1 : 1; this.setState(e, Math.random() < 0.3 ? 'startled' : 'look', 1.4); }
+      if (Math.hypot(e.x - x, e.y - y) < 40) { e.facing = x < e.x ? -1 : 1; this.setState(e, 'look', 1.4); }
     }
   }
 
@@ -281,12 +281,10 @@ export class YardScene {
     if (neck) o.neck = neck.art;
     switch (e.state) {
       case 'look': o.look = Math.floor(this.t * 1.6 + e.ph) % 2 ? 1 : -1; break;
-      case 'float': o.eyes = 'dazed'; break;
       case 'eat': o.pose = 'hold'; o.blush = true; break;
       case 'happy': o.blush = true; break;
       case 'shy': o.pose = 'shy'; o.blush = true; break;
       case 'grumpy': o.eyes = 'grumpy'; break;
-      case 'startled': o.eyes = 'dazed'; o.sweat = true; break;
       case 'read': o.pose = 'hold'; break;
       case 'dig': o.pose = 'hold'; o.eyes = 'grumpy'; break;
     }
@@ -302,7 +300,6 @@ export class YardScene {
       case 'float': return Math.round(Math.sin(t * 2.4 + e.ph) * 1.5) - 1;
       case 'happy': return Math.sin(t * 5 + e.ph) > 0 ? -1 : 0;
       case 'dig': return Math.sin(t * 5) > 0 ? -1 : 0;
-      case 'startled': return -1;
       default: return 0;
     }
   }

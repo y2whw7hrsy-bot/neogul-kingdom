@@ -1,5 +1,5 @@
 // 생활 규칙: 매일 퀘스트 · 텃밭 · 낚시 · 보물 상인 · 너구리 마실. Game 에 합쳐서 써요 (this = game).
-import { GOODS, GOLD_NAME, CROPS, PLOTS, FISH, FISH_DAILY, BUNDLE, MERCHANT, SEED_DROP, WALK, QUESTS, YARD_AREA, ITEMS } from './data.js?v=1ed1ea8825';
+import { GOODS, GOLD_NAME, CROPS, PLOTS, FISH, FISH_DAILY, BUNDLE, MERCHANT, SEED_DROP, WALK, QUESTS, YARD_AREA, ITEMS } from './data.js?v=3c6e3f75f5';
 
 const MIN = 60000;
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -59,8 +59,9 @@ export const life = {
     if (st.daily?.date !== date) {
       const debris = this.leafPiles([0, 1, 2]);
       const [x, y] = pick(YARD_AREA.hideouts);
-      st.daily = { date, pets: 0, debris, swept: 0, treasure: { x, y, found: false }, done: {} };
+      st.daily = { date, pets: 0, debris, swept: 0, treasure: { x, y, found: false }, done: {}, claimed: {} };
     }
+    st.daily.claimed ||= { ...st.daily.done }; // 예전 저장: 끝낸 퀘스트는 이미 도토리를 받았어요
     if (st.daily.debris.some(p => !p.n)) st.daily.debris = this.leafPiles(st.daily.debris.map(p => p.id)); // 예전 낱장 낙엽은 뭉치로
     return st.daily;
   },
@@ -72,8 +73,16 @@ export const life = {
     const d = this.daily(), q = QUESTS[key];
     if (d.done[key] || this.questProgress(key) < q.goal) return;
     d.done[key] = true;
-    this.state.acorns += q.reward;
-    this.toast(`퀘스트 완료! ${q.name} · 도토리 +${q.reward}`, 'good');
+    this.toast(`퀘스트 완료! ${q.name} · 보상을 받아 주세요`, 'good');
+  },
+  questClaimable(key) { const d = this.daily(); return !!d.done[key] && !d.claimed[key]; },
+  claimQuest(key) {
+    if (!QUESTS[key] || !this.questClaimable(key)) return false;
+    this.daily().claimed[key] = true;
+    this.state.acorns += QUESTS[key].reward;
+    this.toast(`도토리 +${QUESTS[key].reward}`, 'good');
+    this.changed();
+    return true;
   },
   petRaccoon() {
     const d = this.daily();

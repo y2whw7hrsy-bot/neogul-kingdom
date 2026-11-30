@@ -1,5 +1,5 @@
 // 세이브 데이터 구조 v3 (시즌 캡슐 · 꾸미기)
-import { slotOf, START_ACORNS, STARTERS, ITEMS, YARD_MAX, ROOM_MAX, EXCHANGE, PLOTS, NICK_ADJ, NICK_COLOR } from './data.js?v=1ed1ea8825';
+import { slotOf, START_ACORNS, STARTERS, ITEMS, YARD_MAX, ROOM_MAX, EXCHANGE, PLOTS, NICK_ADJ, NICK_COLOR } from './data.js?v=3c6e3f75f5';
 
 export function randomNick() {
   const p = a => a[Math.floor(Math.random() * a.length)];
@@ -51,6 +51,7 @@ export function newState() {
     seasonOverride: null,        // null = 자동, 0/1 = 시즌 강제 (테스트)
     pulls: 0, bestCombo: 0, bestApple: 0,
     tutorial: false,             // 첫 안내를 마쳤는지
+    guide: {},                   // 처음 열 때 나오는 안내 중 본 것: { attend, quest, garden, well, sign }
     freePull: false,             // 안내의 무료 뽑기를 받았는지
     attend: { last: null, stamps: 0, week: null }, // 출석: 마지막 날짜, 이번 주 도장 수, 주 시작(월요일) 날짜
   };
@@ -66,6 +67,8 @@ export function migrate(s) {
     for (const id of out.raccoons) out.counts[id] = 1;
   }
   delete out.items;
+  // 예전의 긴 안내를 이미 마친 사람에게는 기능별 안내를 다시 보이지 않아요
+  if (!s.guide && s.tutorial) out.guide = { attend: true, quest: true, garden: true, well: true, sign: true };
   if (!('starter' in s)) out.starter = true; // 꾸러미는 처음 시작하는 사람에게만
   if (!s.yard) out.yard = out.raccoons.slice(0, YARD_MAX);
   if (!s.profile) out.profile = { nick: randomNick(), changedAt: null };

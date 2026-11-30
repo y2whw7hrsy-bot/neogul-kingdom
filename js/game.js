@@ -3,12 +3,12 @@
 import {
   ITEMS, SEASONS, BOXES, SEASON_EPOCH, SEASON_DAYS, RARITY, PULL_OPTIONS, PITY,
   EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, COUPONS, SLOTS, NO_EQUIP, KIND_NAME, GOODS,
-} from './data.js?v=1ed1ea8825';
-import { newState, migrate } from './state.js?v=1ed1ea8825';
-import { nicknameService } from './nickname.js?v=1ed1ea8825';
-import { clampPos, findSpot, collides } from './room.js?v=1ed1ea8825';
-import { life } from './life.js?v=1ed1ea8825';
-import { goldRules } from './goldshop.js?v=1ed1ea8825';
+} from './data.js?v=3c6e3f75f5';
+import { newState, migrate } from './state.js?v=3c6e3f75f5';
+import { nicknameService } from './nickname.js?v=3c6e3f75f5';
+import { clampPos, findSpot, collides } from './room.js?v=3c6e3f75f5';
+import { life } from './life.js?v=3c6e3f75f5';
+import { goldRules } from './goldshop.js?v=3c6e3f75f5';
 
 // 한국어 조사: j('루나', '이가') → '루나가'
 export function j(word, pair) {

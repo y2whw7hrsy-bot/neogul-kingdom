@@ -1,6 +1,6 @@
 // 뽑기 확률표: 뽑기 규칙(game.drawOne)이 쓰는 데이터(box.items 의 weight)를 그대로 계산해요. UI 에 합쳐서 써요.
-import { RARITY, RARITY_ORDER, PITY, itemChance } from './data.js?v=1ed1ea8825';
-import { esc } from './uikit.js?v=1ed1ea8825';
+import { RARITY, RARITY_ORDER, PITY, itemChance } from './data.js?v=3c6e3f75f5';
+import { esc } from './uikit.js?v=3c6e3f75f5';
 
 const pct = v => `${v.toFixed(2)}%`;
 

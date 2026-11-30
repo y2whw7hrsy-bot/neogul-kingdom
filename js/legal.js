@@ -1,7 +1,7 @@
 // 법적 고지: 라이선스·크레딧, 이용약관, 개인정보처리방침, 앱 정보 푸터. UI 에 합쳐서 써요 (this = ui).
 // ※ 약관·방침은 출시 전 검토가 필요한 초안이에요. 앱 정보는 config.js 에서 바꿔요.
-import { APP, LIBRARIES } from './config.js?v=1ed1ea8825';
-import { $, esc } from './uikit.js?v=1ed1ea8825';
+import { APP, LIBRARIES } from './config.js?v=3c6e3f75f5';
+import { $, esc } from './uikit.js?v=3c6e3f75f5';
 
 const OFL = `SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------

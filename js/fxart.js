@@ -1,6 +1,6 @@
 // 이펙트 도트: 이펙트마다 큰 장식(a) · 작은 장식(b) · 부스러기(c) 세 가지와 반짝임 모양. 외곽선은 자동으로 둘러요.
 // 글자 = 팔레트 색 (pixel.js 의 CH 표)
-import { Grid, fromMap, CH } from './pixel.js?v=1ed1ea8825';
+import { Grid, fromMap, CH } from './pixel.js?v=3c6e3f75f5';
 
 const ART = {
   snowman: { // 꼬마 눈사람 · 털장갑

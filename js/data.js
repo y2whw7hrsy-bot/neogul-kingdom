@@ -267,6 +267,7 @@ export const GOODS = {
   goldpumpkin: { name: '황금 호박', price: 200, group: 'crop' },
   minnow:     { name: '피라미', price: 40, group: 'fish' },
   carp:       { name: '붕어', price: 80, group: 'fish' },
+  trout:      { name: '무지개 송어', price: 130, group: 'fish' },
   goldfish:   { name: '황금 잉어', price: 200, group: 'fish' },
   pebble:     { name: '반들 조약돌', price: 10, group: 'junk' },
   feather:    { name: '파란 깃털', price: 20, group: 'junk' },
@@ -277,8 +278,13 @@ export const GOLD_NAME = '황금 도토리';
 /* 텃밭: 4칸, 씨앗(산책·첫 꾸러미에서 얻음)이 있어야 심어요. mins = 다 자라는 시간(분), rare = 희귀 작물. 물은 안 줘요 */
 export const PLOTS = 4;
 export const CROPS = { carrot: { mins: 60 }, strawberry: { mins: 180 }, pumpkin: { mins: 300 }, goldpumpkin: { mins: 420, rare: true } };
-/* 낚시: weight = 나올 비율, speed = 물고기가 날뛰는 정도 */
-export const FISH = { minnow: { weight: 60, speed: 0.7 }, carp: { weight: 32, speed: 1 }, goldfish: { weight: 8, speed: 1.45 } };
+/* 낚시 4등급(1등급이 가장 귀함): weight = 나올 비율, speed = 물고기가 날뛰는 정도, bar = 초록 막대 길이(짧을수록 어려움), tone = 등급 색 */
+export const FISH = {
+  minnow:   { grade: 4, tone: 'normal', weight: 55, speed: 0.7, bar: 38 },
+  carp:     { grade: 3, tone: 'rare',   weight: 28, speed: 0.95, bar: 36 },
+  trout:    { grade: 2, tone: 'epic',   weight: 11, speed: 1.15, bar: 36 },
+  goldfish: { grade: 1, tone: 'legend', weight: 6,  speed: 1.35, bar: 36 },
+};
 /* 떠돌이 너구리(상인): 매일 hour시부터 1시간만 마당 수레 옆에 있어요
    일반 요청(작물 + 물고기): 작물 개당 cropPay, 물고기는 팔 때의 fishRate배, gold 확률로 황금 도토리 1개
    희귀 요청(rareChance 확률, 희귀 작물 1개): 개당 rarePay + 황금 도토리 1개 확정 */

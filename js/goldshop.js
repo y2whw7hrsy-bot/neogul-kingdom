@@ -1,8 +1,8 @@
 // 황금 상점: 30일마다 바뀌는 복각 캡슐 1종의 전설 너구리를 황금 도토리 티켓으로 만나요.
 // goldRules 는 Game 에, goldUI 는 UI 에 합쳐서 써요.
-import { BOXES, GOLD_NAME, GOLD_SHOP, PAST_BOXES, SEASONS, SEASON_DAYS, SEASON_EPOCH } from './data.js?v=1ed1ea8825';
-import { itemURL, iconURL, goodURL } from './sprites.js?v=1ed1ea8825';
-import { img, esc } from './uikit.js?v=1ed1ea8825';
+import { BOXES, GOLD_NAME, GOLD_SHOP, PAST_BOXES, SEASONS, SEASON_DAYS, SEASON_EPOCH } from './data.js?v=3c6e3f75f5';
+import { itemURL, iconURL, goodURL } from './sprites.js?v=3c6e3f75f5';
+import { img, esc } from './uikit.js?v=3c6e3f75f5';
 
 const DAY = 86400000;
 const legendOf = box => box.items.find(it => it.rarity === 'legend');

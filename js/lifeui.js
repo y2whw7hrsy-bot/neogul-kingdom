@@ -1,8 +1,8 @@
 // 화면: 퀘스트 · 텃밭 · 낚시 · 보물 상인 · 너구리 마실. UI 에 합쳐서 써요 (this = ui).
-import { GOODS, GOLD_NAME, CROPS, PLOTS, MERCHANT, WALK, QUESTS, FISH_DAILY } from './data.js?v=1ed1ea8825';
-import { goodURL, soilURL, pouchURL, raccoonURL, raccoonCanvas, iconURL, RW, RH } from './sprites.js?v=1ed1ea8825';
-import { PAL } from './palette.js?v=1ed1ea8825';
-import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=1ed1ea8825';
+import { GOODS, GOLD_NAME, CROPS, PLOTS, MERCHANT, WALK, QUESTS, FISH, FISH_DAILY } from './data.js?v=3c6e3f75f5';
+import { goodURL, soilURL, pouchURL, raccoonURL, raccoonCanvas, iconURL, RW, RH } from './sprites.js?v=3c6e3f75f5';
+import { PAL } from './palette.js?v=3c6e3f75f5';
+import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=3c6e3f75f5';
 
 const good = (id, scale = 3, cls = 'ico-good') => img(goodURL(id, scale), cls);
 
@@ -12,10 +12,11 @@ export const lifeUI = {
     const g = this.game, d = g.daily(), icons = { pet: iconURL('ui', 'heart', 3), clean: goodURL('leaf', 3), treasure: goodURL('cone', 3) };
     this.modal('오늘의 퀘스트', `<p class="sub">매일 새로 열려요. 모두 마당에서 해요.</p><div class="earn-list">
       ${Object.entries(QUESTS).map(([k, q]) => {
-        const done = d.done[k];
-        return `<div class="card quest ${done ? 'done' : ''}">${img(icons[k], 'ico-good')}
+        const ready = g.questClaimable(k), got = !!d.claimed[k];
+        const state = ready ? `<button class="btn warm quest-claim" data-act="quest-claim" data-id="${k}">보상받기</button>` : got ? '받음' : `${g.questProgress(k)}/${q.goal}`;
+        return `<div class="card quest ${got ? 'done' : ''}">${img(icons[k], 'ico-good')}
           <span><b>${q.name}</b><small>${q.desc}</small></span>
-          <em>${done ? '완료' : `${g.questProgress(k)}/${q.goal}`}<small>${img(iconURL('ui', 'acorn', 2), 'ico-s')}${q.reward}</small></em></div>`;
+          <em>${state}<small>${img(iconURL('ui', 'acorn', 2), 'ico-s')}${q.reward}</small></em></div>`;
       }).join('')}</div>`);
   },
 
@@ -89,16 +90,20 @@ export const lifeUI = {
   /* ── 낚시 ── */
   openFishing() {
     this.closeModal();
-    const box = $('#fishing');
-    box.classList.add('show');
-    box.querySelector('.mg-intro').classList.add('show');
-    box.querySelector('.mg-result').classList.remove('show');
-    this.fishing.idle();
+    $('#fishing').classList.add('show');
+    this.fishView('intro');
+    this.fishing.open();
     this.fishCount();
   },
-  fishCount() { // 위쪽 '오늘 몇/20번' 표시와 버튼 잠그기
-    const n = this.game.fishUsed(), full = n >= FISH_DAILY;
+  fishView(name) { // 아래 칸: intro(등급표) · wait · reel · result
+    for (const v of document.querySelectorAll('#fishing .mg-view')) v.classList.toggle('show', v.classList.contains(`mg-${name}`));
+  },
+  fishTag(id) { return `<span class="rar rar-${FISH[id].tone}">${FISH[id].grade}등급</span>`; },
+  fishCount() { // 위쪽 '오늘 몇/20번' 표시, 등급표의 가진 수, 버튼 잠그기
+    const g = this.game, n = g.fishUsed(), full = n >= FISH_DAILY;
     $('#fishing [data-fish-count]').textContent = `오늘 ${n}/${FISH_DAILY}번`;
+    setHTML($('#fishing [data-fish-grades]'), Object.keys(FISH).reverse().map(id => `<div class="card fish-grade fish-${FISH[id].tone}">
+      ${good(id, 4, 'ico-fish')}${this.fishTag(id)}<b>${GOODS[id].name}</b><small>x${g.goodsCount(id)}</small></div>`).join(''));
     document.querySelectorAll('#fishing [data-act=fishing-start]').forEach(b => {
       b.disabled = full;
       if (full) b.textContent = '오늘은 다 낚았어요';
@@ -108,23 +113,23 @@ export const lifeUI = {
   startFishing() {
     if (!this.game.canFish()) return this.fishCount();
     this.fishCount();
-    $('#fishing .mg-intro').classList.remove('show');
-    $('#fishing .mg-result').classList.remove('show');
+    this.fishView('wait');
     this.fishing.start(this.game.pickFish());
   },
-  fishingEnd(won, fish) {
+  fishingBite(fish) {
+    setHTML($('#fishing [data-bite]'), `${this.fishTag(fish)} ${GOODS[fish].name} 입질!`);
+    this.fishView('reel');
+  },
+  fishingEnd(won, fish) { // 낚은 물고기는 바로 가방에 담겨요
     if (won) this.game.catchFish(fish);
-    this.lastFish = fish;
-    const r = $('#fishing .mg-result');
-    setHTML(r, `<div class="mg-card px-box"><h3>${won ? `${GOODS[fish].name}를 낚았어요!` : '앗, 놓쳤어요'}</h3>
-      ${won ? `<p class="mg-big">${good(fish, 4, 'ico-fish')}</p><p class="sub">팔면 도토리 ${GOODS[fish].price}개. 바구니에 담았어요.</p>
-        <button class="btn warm" data-act="fish-sell">바로 팔기</button>` : '<p class="sub">초록 막대 안에 물고기를 가둬 보세요.</p>'}
-      <button class="btn primary" data-act="fishing-start">한 번 더 낚기</button>
-      <button class="btn" data-act="fishing-close">마당으로</button></div>`);
-    r.classList.add('show');
+    setHTML($('#fishing .mg-result'), `<h3>${won ? `${GOODS[fish].name}를 낚았어요!` : '앗, 놓쳤어요'}</h3>
+      ${won ? `${good(fish, 4, 'ico-fish big')}<p class="sub">${this.fishTag(fish)} 가방에 담았어요</p>` : '<p class="sub">초록 막대 안에 물고기를 가둬 보세요.</p>'}
+      <div class="mg-btns"><button class="btn" data-act="fishing-close">마당으로</button>
+      <button class="btn primary" data-act="fishing-start">한 번 더 낚기</button></div>`);
+    this.fishView('result');
     this.fishCount();
   },
-  closeFishing() { this.fishing.stop(); $('#fishing').classList.remove('show'); },
+  closeFishing() { this.fishing.close(); $('#fishing').classList.remove('show'); },
 
   /* ── 너구리 마실 ── */
   renderWalk() {
