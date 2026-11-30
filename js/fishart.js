@@ -1,80 +1,80 @@
-// 우물 물고기 4종의 세밀한 도트 (30×24, 머리가 왼쪽). 황금 잉어는 왕관과 반짝이를 둘러요.
-import { Grid } from './pixel.js?v=3c6e3f75f5';
-import { PAL } from './palette.js?v=3c6e3f75f5';
+// 우물 물고기 4종의 작고 날렵한 도트 (24×16, 머리가 왼쪽). 황금 잉어는 작은 왕관과 반짝이를 둘러요.
+import { Grid } from './pixel.js?v=d8438bb0bf';
+import { PAL } from './palette.js?v=d8438bb0bf';
 
-export const FISH_W = 30, FISH_H = 24;
+export const FISH_W = 24, FISH_H = 16;
 
-// 몸 색: 등(dark) · 몸(body) · 배(belly) · 지느러미(fin) · 무늬(mark)
+// head: 코 위치 · len: 몸 길이 · ry: 몸 두께의 절반 · tail: 꼬리 길이 / 몸 색: 등 · 몸 · 배 · 지느러미
 const LOOK = {
-  minnow:   { cx: 14, cy: 13, rx: 8,  ry: 4,   tail: 5, body: PAL.mist,    dark: PAL.dusk,    belly: PAL.fur,   fin: PAL.glass,   mark: PAL.dusk },
-  carp:     { cx: 14, cy: 13, rx: 9,  ry: 6,   tail: 6, body: PAL.caramel, dark: PAL.clay,    belly: PAL.straw, fin: PAL.tan,     mark: PAL.clay },
-  trout:    { cx: 14, cy: 13, rx: 10, ry: 5.5, tail: 6, body: PAL.glass,   dark: PAL.dusk,    belly: PAL.fur,   fin: PAL.lavender, mark: PAL.moss },
-  goldfish: { cx: 13, cy: 15, rx: 9,  ry: 6,   tail: 9, body: PAL.glow,    dark: PAL.ember,   belly: PAL.straw, fin: PAL.ember,   mark: PAL.ember },
+  minnow:   { head: 3, cy: 8,  len: 13, ry: 3,   tail: 5, body: PAL.mist,    dark: PAL.dusk,    belly: PAL.fur,   fin: PAL.glass },
+  carp:     { head: 2, cy: 8,  len: 15, ry: 4,   tail: 5, body: PAL.caramel, dark: PAL.clay,    belly: PAL.straw, fin: PAL.tan },
+  trout:    { head: 1, cy: 8,  len: 17, ry: 3.6, tail: 5, body: PAL.glass,   dark: PAL.mist,    belly: PAL.fur,   fin: PAL.lilac },
+  goldfish: { head: 2, cy: 10, len: 14, ry: 3.8, tail: 6, body: PAL.glow,    dark: PAL.ember,   belly: PAL.cream, fin: PAL.ember },
 };
 
 function body(id, wag) {
-  const L = LOOK[id], g = new Grid(FISH_W, FISH_H), { cx, cy, rx, ry } = L;
-  const end = cx + rx - 1, tip = Math.min(FISH_W - 2, end + L.tail);
-  // 꼬리 (wag 만큼 위아래로 살랑)
-  const spread = id === 'goldfish' ? ry + 1 : ry;
-  g.fillPoly([{ x: end - 1, y: cy }, { x: tip, y: cy - spread + wag }, { x: tip - 2, y: cy + wag }, { x: tip, y: cy + spread + wag }], L.fin);
-  g.line(end, cy, tip - 2, cy - Math.round(spread / 2) + wag, L.dark);
-  g.line(end, cy, tip - 2, cy + Math.round(spread / 2) + wag, L.dark);
-  // 등·배 지느러미
-  g.fillPoly([{ x: cx - 2, y: cy - ry + 1 }, { x: cx + 4, y: cy - ry - 2 }, { x: cx + 6, y: cy - ry + 2 }], L.fin);
-  g.fillPoly([{ x: cx - 1, y: cy + ry - 1 }, { x: cx + 3, y: cy + ry + 2 }, { x: cx + 4, y: cy + ry - 1 }], L.fin);
-  // 몸통: 등은 진하게, 배는 밝게
-  const b = new Grid(FISH_W, FISH_H).ellipse(cx, cy, rx, ry, L.body);
-  b.each((x, y) => {
-    const v = (y + 0.5 - cy) / ry;
-    if (v < -0.5) g.set(x, y, L.dark); else if (v > 0.35) g.set(x, y, L.belly); else g.set(x, y, L.body);
-  });
-  const on = (x, y, c) => { if (b.get(x, y)) g.set(x, y, c); };
-  if (id === 'trout') { // 무지개 줄과 점
-    for (let x = cx - 3; x <= end; x++) { on(x, cy, PAL.rose); on(x, cy - 1, x % 2 ? PAL.rose : PAL.blush); on(x, cy + 1, PAL.lilac); }
-    for (const [dx, dy] of [[-1, -3], [2, -4], [4, -2], [6, -3], [1, -2]]) on(cx + dx, cy + dy, L.mark);
-  } else if (id === 'minnow') {
-    for (let x = cx - 2; x <= end; x++) on(x, cy, L.mark);
-  } else { // 비늘
-    for (let y = cy - 3; y <= cy + 2; y += 2) for (let x = cx - 1 + (y % 4 ? 1 : 0); x < end; x += 3) { on(x, y, L.mark); on(x + 1, y + 1, L.mark); }
-    if (id === 'goldfish') for (const [dx, dy] of [[0, -2], [3, 0], [-1, 1], [5, -1]]) on(cx + dx, cy + dy, PAL.fur);
+  const L = LOOK[id], g = new Grid(FISH_W, FISH_H), { head, cy, len, ry, tail } = L;
+  const end = head + len, spread = ry + (id === 'goldfish' ? 1.2 : 0.4);
+  // 두 갈래로 갈라진 꼬리 (wag 만큼 살랑)
+  g.fillPoly([{ x: end - 2, y: cy }, { x: end + tail, y: cy - spread + wag }, { x: end + tail - 2.5, y: cy + wag * 0.5 }, { x: end + tail, y: cy + spread + wag }], L.fin);
+  g.line(end, cy, end + tail - 3, cy + wag, L.dark);
+  // 뒤로 누운 등지느러미 · 배지느러미
+  g.fillPoly([{ x: head + len * 0.35, y: cy - ry + 1 }, { x: head + len * 0.68, y: cy - ry - 2 }, { x: head + len * 0.7, y: cy - ry + 1.5 }], L.fin);
+  g.fillPoly([{ x: head + len * 0.45, y: cy + ry - 1 }, { x: head + len * 0.68, y: cy + ry + 2 }, { x: head + len * 0.66, y: cy + ry - 1 }], L.fin);
+  // 유선형 몸: 둥근 머리에서 꼬리로 갈수록 가늘게
+  const b = new Grid(FISH_W, FISH_H);
+  for (let x = head; x < end; x++) {
+    const u = (x + 0.5 - head) / len;
+    const h = u < 0.38 ? ry * Math.sqrt(1 - ((0.38 - u) / 0.42) ** 2) : ry * (1 - ((u - 0.38) / 0.62) ** 1.5 * 0.72);
+    for (let y = Math.floor(cy - h); y < Math.ceil(cy + h); y++) {
+      const v = (y + 0.5 - cy) / ry;
+      if (Math.abs(y + 0.5 - cy) > h) continue;
+      const c = v < -0.45 && u > 0.22 ? L.dark : v > 0.2 ? L.belly : L.body;
+      b.set(x, y, c); g.set(x, y, c);
+    }
   }
-  // 아가미 · 눈 · 볼 · 입
-  const ex = Math.round(cx - rx + 3), ey = Math.round(cy - 2);
-  for (let y = cy - 2; y <= cy + 2; y++) on(ex + 3 + (Math.abs(y - cy) === 2 ? -1 : 0), y, L.dark);
-  g.rect(ex - 1, ey, 2, 2, PAL.ink); g.set(ex - 1, ey, PAL.fur);
-  on(ex, ey + 3, PAL.rose); on(ex + 1, ey + 3, PAL.rose);
-  on(Math.round(cx - rx), cy + 1, PAL.bark);
-  if (id === 'carp' || id === 'goldfish') { g.set(cx - rx - 1, cy + 3, L.dark); g.set(cx - rx - 2, cy + 4, L.dark); } // 수염
+  const on = (x, y, c) => { if (b.get(Math.round(x), Math.round(y))) g.set(x, y, c); };
+  if (id === 'trout') { // 무지개 줄과 점
+    for (let x = head + 6; x < end; x++) { on(x, cy, x % 3 ? PAL.rose : PAL.blush); on(x, cy - 1, PAL.lilac); }
+    for (const x of [head + 7, head + 10, head + 13]) on(x, cy - 3, PAL.dusk);
+  } else if (id === 'minnow') {
+    for (let x = head + 6; x < end; x++) on(x, cy, PAL.fur);
+  } else { // 작은 비늘
+    for (let x = head + 7; x < end - 2; x += 3) { on(x, cy - 1, L.dark); on(x + 1, cy, L.dark); on(x, cy + 1, L.dark); }
+  }
+  // 반짝이는 눈과 작은 볼터치 (입은 그리지 않아요)
+  const ex = head + 2, ey = cy - 2;
+  g.rect(ex, ey, 2, 2, PAL.ink); g.set(ex, ey, PAL.fur);
+  on(ex + 2, cy + 1, PAL.rose); on(ex + 3, cy + 1, PAL.rose);
   return g;
 }
 
-// 황금 잉어의 왕관 (외곽선까지 직접 그려요): w 테두리 · g 금 · f 빛 · e 띠 · a 붉은 보석 · d 푸른 보석
+// 황금 잉어의 왕관 (외곽선까지 직접 그려요): w 테두리 · g 금 · f 빛 · e 띠 · a 붉은 보석
 const CROWN = [
-  '.w...w...w.',
-  'wfw.wfw.wfw',
-  'wgfwgfgwfgw',
-  'wgggggggggw',
-  'wdggaaaggdw',
-  'weeeeeeeeew',
-  '.wwwwwwwww.',
+  '.w.w.w.',
+  'wfwfwfw',
+  'wgggggw',
+  'weeaeew',
+  '.wwwww.',
 ];
-const CROWN_COLOR = { w: PAL.wood, g: PAL.glow, f: PAL.fur, e: PAL.ember, a: PAL.berry, d: PAL.dusk };
+const CROWN_COLOR = { w: PAL.wood, g: PAL.glow, f: PAL.fur, e: PAL.ember, a: PAL.berry };
 // 네 갈래 반짝임 (외곽선 뒤에 찍어요)
 function twinkle(g, x, y, r) {
   for (let k = 1; k <= r; k++) for (const [dx, dy] of [[k, 0], [-k, 0], [0, k], [0, -k]]) g.set(x + dx, y + dy, PAL.ember);
   g.set(x, y, r ? PAL.fur : PAL.ember);
 }
-const SPARKS = [[2, 5, 2], [24, 4, 2], [26, 21, 2], [3, 21, 1], [19, 2, 1], [28, 11, 0], [18, 8, 0], [20, 22, 0], [1, 12, 0]];
+const SPARKS = [[2, 3, 1], [16, 2, 1], [22, 3, 0], [2, 14, 0], [13, 15, 0], [19, 1, 0]];
 
 // frame: 0·1·2 … 헤엄칠 때 꼬리와 반짝임이 움직여요
 export function fishGrid(id, soft, frame = 0) {
-  const g = body(id, [0, 1, 0, -1][frame % 4]);
-  g.selout(soft);
-  if (id === 'goldfish') CROWN.forEach((row, j) => [...row].forEach((ch, i) => { if (CROWN_COLOR[ch]) g.set(i + 5, j + 2, CROWN_COLOR[ch]); }));
-  if (id === 'goldfish') SPARKS.forEach(([x, y, r], i) => {
-    const phase = (frame + i) % 4;
-    twinkle(g, x, y, phase === 3 ? 0 : phase === 1 ? r : Math.max(0, r - 1));
-  });
+  const g = body(id, [0, 1, 0, -1][((frame % 4) + 4) % 4]);
+  g.outline(PAL.wood); // 그림책처럼 부드러운 테두리
+  if (id === 'goldfish') {
+    CROWN.forEach((row, j) => [...row].forEach((ch, i) => { if (CROWN_COLOR[ch]) g.set(i + 5, j + 2, CROWN_COLOR[ch]); }));
+    SPARKS.forEach(([x, y, r], i) => {
+      const phase = (((frame + i) % 4) + 4) % 4;
+      twinkle(g, x, y, phase === 1 ? r : 0);
+    });
+  }
   return g;
 }

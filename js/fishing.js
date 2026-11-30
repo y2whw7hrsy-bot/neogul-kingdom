@@ -1,18 +1,22 @@
 // 우물 낚시: 위는 물고기가 헤엄치는 우물, 아래는 낚시 막대.
 // 누르고 있으면 초록 막대가 오른쪽으로 가고 떼면 왼쪽으로 돌아와요.
 // 날뛰는 물고기를 막대 안에 두면 게이지가 차고, 가득 차면 낚아요. 바닥나면 놓쳐요.
-import { PAL } from './palette.js?v=3c6e3f75f5';
-import { FISH } from './data.js?v=3c6e3f75f5';
-import { fishCanvas } from './sprites.js?v=3c6e3f75f5';
-import { FISH_W, FISH_H } from './fishart.js?v=3c6e3f75f5';
+import { PAL } from './palette.js?v=d8438bb0bf';
+import { FISH } from './data.js?v=d8438bb0bf';
+import { fishCanvas } from './sprites.js?v=d8438bb0bf';
+import { FISH_W, FISH_H } from './fishart.js?v=d8438bb0bf';
+import { pondGrid, POND, POND_W as PW, POND_H as PH } from './pondart.js?v=d8438bb0bf';
 
-const PW = 150, PH = 110;   // 우물 그림
 const LW = 150, LH = 40;    // 낚시 막대 그림
 const TRACK = { x: 8, y: 2, w: 134, h: 26 };
-const POND = { cx: 75, cy: 58, rx: 61, ry: 39 };
 const WAIT = [1.1, 2.2];    // 찌를 던지고 입질이 올 때까지(초)
-const SWIMMERS = ['minnow', 'carp', 'minnow', 'trout', 'minnow', 'carp', 'goldfish']; // 황금 잉어는 맨 위에 그려요
+// 4마리가 저마다 노는 자리(연못 가운데에서의 거리)에서 물 안에서만 왔다 갔다 해요. 황금 잉어는 맨 위에 그려요
+const SWIMMERS = [['minnow', -18, -12], ['carp', 14, -13], ['trout', -14, 9], ['goldfish', 13, 7]];
+const SWIM = { x: 9, y: 2 }; // 한 번에 움직이는 폭
+export const newSwimmers = () => SWIMMERS.map(([id, dx, dy], i) => ({ id, dx, dy, a: i * 1.7 + Math.random(), v: 0.45 + Math.random() * 0.3 }));
+export const swimPos = f => ({ x: POND.cx + f.dx + Math.sin(f.a) * SWIM.x, y: POND.cy + f.dy + Math.sin(f.a * 1.7) * SWIM.y, right: Math.cos(f.a) > 0 });
 
+let pondCache = null; // 연못 바탕 그림은 한 번만 그려요
 // 모서리가 둥근 도트 칸 (그라데이션 없이 한 줄씩)
 function round(c, x, y, w, h, r, col) {
   c.fillStyle = col;
@@ -24,15 +28,6 @@ function round(c, x, y, w, h, r, col) {
     c.fillRect(x + inset, y + j, w - inset * 2, 1);
   }
 }
-const oval = (c, cx, cy, rx, ry, col) => {
-  c.fillStyle = col;
-  for (let j = -Math.round(ry); j < Math.round(ry); j++) {
-    const k = 1 - ((j + 0.5) / ry) ** 2;
-    if (k <= 0) continue;
-    const half = Math.round(rx * Math.sqrt(k));
-    c.fillRect(Math.round(cx) - half, Math.round(cy) + j, half * 2, 1);
-  }
-};
 const dot = (c, x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
 export class FishingGame {
@@ -41,9 +36,14 @@ export class FishingGame {
     this.pond = root.querySelector('canvas.well-cv');
     this.track = root.querySelector('canvas.reel-cv');
     this.phase = 'idle'; this.hold = false; this.looping = false;
-    const body = root.querySelector('.mg-body');
-    body.addEventListener('pointerdown', e => { if (this.phase === 'reel') { e.preventDefault(); this.hold = true; body.setPointerCapture?.(e.pointerId); } });
-    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) body.addEventListener(t, () => { this.hold = false; });
+    // 낚는 동안에는 X 만 빼고 화면 어디를 눌러도 막대(찌)가 움직여요
+    root.addEventListener('pointerdown', e => {
+      if (!this.running || e.target.closest('[data-act="fishing-close"]')) return;
+      e.preventDefault();
+      this.hold = true;
+      root.setPointerCapture?.(e.pointerId);
+    });
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(t, () => { this.hold = false; });
   }
   get running() { return this.phase === 'wait' || this.phase === 'reel'; }
   // 화면 점에 딱 맞는 정수 배율로 (도트가 고르게 보이게)
@@ -58,7 +58,7 @@ export class FishingGame {
   }
   open() { // 창을 열면 우물 속 물고기가 헤엄치기 시작해요
     this.stop();
-    this.swim = SWIMMERS.map((id, i) => ({ id, a: i * 0.93 + Math.random(), v: (0.22 + Math.random() * 0.2) * (i % 2 ? 1 : -1), d: 0.25 + ((i * 3) % 7) / 11 }));
+    this.swim = newSwimmers();
     this.looping = true; this.last = performance.now(); this.time = 0;
     this.loop = requestAnimationFrame(t => this.frame(t));
   }
@@ -121,40 +121,33 @@ export class FishingGame {
     const c = this.pond.getContext('2d'), t = this.time, { cx, cy, rx, ry } = POND;
     c.imageSmoothingEnabled = false;
     c.setTransform(s, 0, 0, s, 0, 0);
-    round(c, 0, 0, PW, PH, 14, PAL.sprout);
-    // 풀결과 작은 꽃
-    for (let i = 0; i < 34; i++) { const x = (i * 41) % (PW - 8) + 3, y = (i * 29) % (PH - 8) + 3; dot(c, x, y, PAL.olive); dot(c, x + 2, y, PAL.olive); dot(c, x + 1, y + 1, PAL.olive); }
-    for (const [x, y, col] of [[9, 12, PAL.fur], [17, 99, PAL.rose], [139, 96, PAL.fur], [132, 11, PAL.glow], [8, 84, PAL.glow]]) { dot(c, x - 2, y, col, 5, 1); dot(c, x, y - 2, col, 1, 5); dot(c, x - 1, y - 1, col, 3, 3); dot(c, x, y, PAL.ember); }
-    // 우물 돌 테두리: 그림자 → 돌 바탕 → 둥근 돌 → 안쪽 벽 → 물
-    oval(c, cx, cy + 5, rx + 11, ry + 10, PAL.moss);
-    oval(c, cx, cy, rx + 11, ry + 10, PAL.bark);
-    oval(c, cx, cy, rx + 10, ry + 9, PAL.stone);
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * Math.PI * 2, x = cx + Math.cos(a) * (rx + 5), y = cy + Math.sin(a) * (ry + 4.5);
-      oval(c, x, y, 7, 5, PAL.furShade);
-      oval(c, x - 1, y - 1, 4, 2.5, i % 3 ? PAL.cream : PAL.fur);
+    if (!pondCache) {
+      const g = pondGrid(), water = document.createElement('canvas');
+      water.width = PW; water.height = PH; // 물고기를 그리는 투명한 겹
+      pondCache = { base: g.toCanvas(), mask: g.mask.toCanvas(), water };
     }
-    oval(c, cx, cy, rx + 1, ry + 1, PAL.bark);
-    oval(c, cx, cy, rx, ry, PAL.stone);
-    oval(c, cx, cy + 3, rx - 2, ry - 3, PAL.dusk);
-    // 물속: 물결 · 연잎 · 물고기
-    c.save();
-    c.beginPath(); c.ellipse(cx, cy + 3, rx - 2, ry - 3, 0, 0, Math.PI * 2); c.clip();
-    oval(c, cx - 8, cy - 4, rx * 0.6, ry * 0.45, PAL.mist);
-    oval(c, cx - 6, cy - 1, rx * 0.6, ry * 0.45, PAL.dusk);
-    for (let k = 0; k < 9; k++) { const x = cx - rx + ((k * 31 + t * 5) % (rx * 2)), y = cy - ry + 12 + ((k * 23) % (ry * 2 - 18)); dot(c, x, y, PAL.mist, 7, 1); dot(c, x + 2, y + 1, PAL.mist, 3, 1); }
-    const hooked = this.running || this.phase === 'caught';
-    let gone = hooked;
+    c.drawImage(pondCache.base, 0, 0);
+    // 크레파스로 그은 듯한 짧은 물결이 천천히 흘러요
+    for (let k = 0; k < 6; k++) {
+      const x = cx - rx * 0.55 + ((k * 29 + t * 4) % (rx * 1.1)), y = cy - ry * 0.5 + ((k * 17) % (ry * 1.05));
+      dot(c, x, y, PAL.fur, 3, 1); dot(c, x + 3, y - 1, PAL.fur, 3, 1); dot(c, x + 6, y, PAL.glass, 2, 1);
+    }
+    // 물고기는 따로 그린 뒤 물 모양만 남겨서, 어떤 경우에도 물 밖으로 나가지 않게 해요
+    const w = pondCache.water.getContext('2d');
+    w.globalCompositeOperation = 'source-over';
+    w.clearRect(0, 0, PW, PH);
+    let gone = this.running || this.phase === 'caught';
     for (const f of this.swim) {
       if (gone && f.id === this.fish) { gone = false; continue; } // 낚싯줄에 걸린 물고기 자리는 비워요
-      const x = cx + Math.cos(f.a) * (rx - 15) * f.d + Math.cos(f.a * 2.3) * 6, y = cy + 4 + Math.sin(f.a) * (ry - 14) * f.d;
-      const toRight = -Math.sin(f.a) * f.v > 0;
-      this.drawFish(c, f.id, x, y + Math.round(Math.sin(t * 2 + f.d * 9)), toRight, Math.floor(t * 4 + f.d * 7));
+      const p = swimPos(f);
+      this.drawFish(w, f.id, p.x, p.y, p.right, Math.floor(t * 4 + Math.abs(f.dx)));
     }
-    for (const [x, y] of [[cx + 41, cy + 22], [cx - 44, cy - 10]]) { oval(c, x, y, 9, 5, PAL.moss); oval(c, x - 1, y - 1, 7, 3.5, PAL.olive); dot(c, x + 2, y - 1, PAL.dusk, 7, 2); }
-    for (let k = 0; k < 5; k++) { const y = cy + ry - 6 - ((t * (7 + k * 2) + k * 21) % (ry * 1.5)); dot(c, cx - 34 + k * 17, y, PAL.glass, 2, 2); }
+    if (this.phase === 'reel') { const b = this.bobber(t); this.drawFish(w, this.fish, b.x, b.y + 10, this.goal > this.fx, Math.floor(t * 10)); }
+    w.globalCompositeOperation = 'destination-in';
+    w.drawImage(pondCache.mask, 0, 0);
+    c.drawImage(pondCache.water, 0, 0);
+    for (let k = 0; k < 4; k++) { const y = cy + ry - 8 - ((t * (7 + k * 2) + k * 21) % (ry * 1.4)), x = cx - 24 + k * 17; dot(c, x, y, PAL.fur, 2, 1); dot(c, x, y + 1, PAL.glass, 2, 1); }
     if (this.running) this.drawBobber(c, t);
-    c.restore();
     // 낚싯줄: 오른쪽 위에서 찌까지
     if (this.running) {
       const b = this.bobber(t);
@@ -169,7 +162,7 @@ export class FishingGame {
     }
   }
   bobber(t) {
-    const pull = this.phase === 'reel' ? (this.fx / TRACK.w - 0.5) * 50 : 0;
+    const pull = this.phase === 'reel' ? (this.fx / TRACK.w - 0.5) * 40 : 0;
     return { x: POND.cx + pull, y: POND.cy + (this.phase === 'reel' ? Math.round(Math.sin(t * 16) * 2) : Math.round(Math.sin(t * 3))) };
   }
   drawBobber(c, t) {
@@ -178,7 +171,6 @@ export class FishingGame {
       const q = (t * (reel ? 1.8 : 0.7) + k / 2) % 1, rx = 6 + q * 16;
       for (let a = 0; a < 40; a += reel ? 1 : 2) dot(c, x + Math.cos((a / 40) * Math.PI * 2) * rx, y + 3 + Math.sin((a / 40) * Math.PI * 2) * rx * 0.45, PAL.glass);
     }
-    if (reel) this.drawFish(c, this.fish, x, y + 11, this.goal > this.fx, Math.floor(t * 10));
     round(c, x - 4, y - 8, 8, 11, 4, PAL.bark);
     round(c, x - 3, y - 7, 6, 5, 3, PAL.berry);
     round(c, x - 3, y - 2, 6, 4, 2, PAL.fur);

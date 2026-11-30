@@ -1,7 +1,7 @@
 // 세밀한 도트(너구리 도트의 2배 해상도): 캡슐 아이템과 낚시·텃밭·산책 물건.
 // 글자 한 칸이 색 하나예요 (pixel.js 의 CH 표). 외곽선은 자동으로 둘러요.
-import { PAL } from './palette.js?v=3c6e3f75f5';
-import { Grid, fromMap } from './pixel.js?v=3c6e3f75f5';
+import { PAL } from './palette.js?v=d8438bb0bf';
+import { Grid, fromMap } from './pixel.js?v=d8438bb0bf';
 
 /* ───────── 악세서리: top = 56×48 너구리 그림에서 놓이는 윗줄, dx = 가운데에서 옮김 ───────── */
 export const HD_ACC = {

@@ -280,10 +280,10 @@ export const PLOTS = 4;
 export const CROPS = { carrot: { mins: 60 }, strawberry: { mins: 180 }, pumpkin: { mins: 300 }, goldpumpkin: { mins: 420, rare: true } };
 /* 낚시 4등급(1등급이 가장 귀함): weight = 나올 비율, speed = 물고기가 날뛰는 정도, bar = 초록 막대 길이(짧을수록 어려움), tone = 등급 색 */
 export const FISH = {
-  minnow:   { grade: 4, tone: 'normal', weight: 55, speed: 0.7, bar: 38 },
-  carp:     { grade: 3, tone: 'rare',   weight: 28, speed: 0.95, bar: 36 },
-  trout:    { grade: 2, tone: 'epic',   weight: 11, speed: 1.15, bar: 36 },
-  goldfish: { grade: 1, tone: 'legend', weight: 6,  speed: 1.35, bar: 36 },
+  minnow:   { grade: 4, tone: 'normal', weight: 55, speed: 0.7, bar: 38, desc: '느긋해서 낚기 쉬워요' },
+  carp:     { grade: 3, tone: 'rare',   weight: 28, speed: 0.95, bar: 36, desc: '가끔 휙 움직여요' },
+  trout:    { grade: 2, tone: 'epic',   weight: 11, speed: 1.15, bar: 36, desc: '꽤 날쌔요' },
+  goldfish: { grade: 1, tone: 'legend', weight: 6,  speed: 1.35, bar: 36, desc: '아주 귀하고 날쌔요' },
 };
 /* 떠돌이 너구리(상인): 매일 hour시부터 1시간만 마당 수레 옆에 있어요
    일반 요청(작물 + 물고기): 작물 개당 cropPay, 물고기는 팔 때의 fishRate배, gold 확률로 황금 도토리 1개

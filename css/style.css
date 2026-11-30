@@ -340,7 +340,7 @@ main { position: relative; flex: 1; min-height: 0; }
 .rarity-legend { background: rgba(59, 44, 37, .72); }
 
 /* 낚시 창 */
-.mg-panel { width: calc(100% - 24px); max-width: 420px; height: min(540px, calc(100% - var(--safe-t) - var(--safe-b) - 24px)); background: var(--cream); display: flex; flex-direction: column; padding: 10px; }
+.mg-panel { width: calc(100% - 24px); max-width: 420px; height: min(470px, calc(100% - var(--safe-t) - var(--safe-b) - 24px)); background: var(--cream); display: flex; flex-direction: column; padding: 10px; }
 .mg-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-s); font-size: 12px; }
 .mg-head > b { font-family: var(--font); font-size: 14px; font-weight: 600; }
 .mg-head > span { flex: 1; text-align: right; }
@@ -348,7 +348,7 @@ main { position: relative; flex: 1; min-height: 0; }
 .mg-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; touch-action: none; }
 .mg-pond { position: relative; flex: 1; min-height: 80px; }
 .mg-pond canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; border-radius: var(--r-l); }
-.mg-play { flex: none; height: 188px; position: relative; }
+.mg-play { flex: none; height: 150px; position: relative; }
 .mg-view { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
 .mg-view.show { display: flex; }
 .mg-view .btn { margin: 0; }
@@ -356,17 +356,23 @@ main { position: relative; flex: 1; min-height: 0; }
 .mg-view h3 { margin: 0; font-weight: 600; font-size: 17px; }
 .mg-view .sub { margin: 0; }
 .mg-say { margin: 0; font-weight: 700; font-size: 14px; }
-.fish-grades { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.fish-grade { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; margin: 0; min-width: 0; }
-.fish-grade .ico-fish { width: 100%; max-width: 60px; height: 44px; }
-.fish-grade b { font-size: 11px; font-weight: 700; white-space: nowrap; letter-spacing: -.5px; }
-.fish-grade small { font-size: 11px; color: var(--wood); }
-.card.fish-grade.fish-legend { background-color: var(--c-glow) !important; }
+.fish-help { display: flex; flex-direction: column; gap: 8px; }
+.card.fish-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin: 0; text-align: left; }
+.card.fish-row.fish-legend { background-color: var(--c-glow) !important; }
+.fish-row > .ico-fish { flex: none; width: 60px; height: 48px; }
+.fish-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fish-name { display: flex; align-items: center; gap: 4px; }
+.fish-name b { font-size: 13px; white-space: nowrap; }
+.fish-row small { font-size: 11px; color: var(--wood); }
+.fish-row em { flex: none; display: flex; align-items: center; gap: 3px; font-style: normal; font-size: 13px; }
+#fishing, #fishing * { touch-action: none; }
+.fish-help-btn { font-family: var(--font); font-size: 17px; font-weight: 700; color: var(--ink); }
 .reel-box { width: 100%; height: 76px; position: relative; }
 .reel-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; }
-.mg-view .ico-fish.big { width: 90px; height: 72px; }
+.mg-view .ico-fish.big { width: 60px; height: 48px; }
+.mg-view.mg-result { gap: 5px; }
 .mg-btns { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.fish-pic { width: 150px; height: 120px; image-rendering: pixelated; }
+.fish-pic { width: 150px; height: 100px; object-fit: contain; image-rendering: pixelated; }
 .seg3.two { grid-template-columns: 1fr 1fr; }
 
 /* ───────── v4: 상자 3개 · 꾸미기 ───────── */

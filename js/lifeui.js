@@ -1,8 +1,8 @@
 // 화면: 퀘스트 · 텃밭 · 낚시 · 보물 상인 · 너구리 마실. UI 에 합쳐서 써요 (this = ui).
-import { GOODS, GOLD_NAME, CROPS, PLOTS, MERCHANT, WALK, QUESTS, FISH, FISH_DAILY } from './data.js?v=3c6e3f75f5';
-import { goodURL, soilURL, pouchURL, raccoonURL, raccoonCanvas, iconURL, RW, RH } from './sprites.js?v=3c6e3f75f5';
-import { PAL } from './palette.js?v=3c6e3f75f5';
-import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=3c6e3f75f5';
+import { GOODS, GOLD_NAME, CROPS, PLOTS, MERCHANT, WALK, QUESTS, FISH, FISH_DAILY } from './data.js?v=d8438bb0bf';
+import { goodURL, soilURL, pouchURL, raccoonURL, raccoonCanvas, iconURL, RW, RH } from './sprites.js?v=d8438bb0bf';
+import { PAL } from './palette.js?v=d8438bb0bf';
+import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=d8438bb0bf';
 
 const good = (id, scale = 3, cls = 'ico-good') => img(goodURL(id, scale), cls);
 
@@ -99,11 +99,14 @@ export const lifeUI = {
     for (const v of document.querySelectorAll('#fishing .mg-view')) v.classList.toggle('show', v.classList.contains(`mg-${name}`));
   },
   fishTag(id) { return `<span class="rar rar-${FISH[id].tone}">${FISH[id].grade}등급</span>`; },
-  fishCount() { // 위쪽 '오늘 몇/20번' 표시, 등급표의 가진 수, 버튼 잠그기
-    const g = this.game, n = g.fishUsed(), full = n >= FISH_DAILY;
+  fishHelp() { // 위쪽 ? : 그림과 함께 보는 물고기 등급
+    this.modal('물고기 등급', `<div class="fish-help">${Object.keys(FISH).reverse().map(id => `<div class="card fish-row fish-${FISH[id].tone}">
+        ${good(id, 4, 'ico-fish')}<span><span class="fish-name">${this.fishTag(id)}<b>${GOODS[id].name}</b></span><small>${FISH[id].desc}</small></span>
+        <em>${img(iconURL('ui', 'acorn', 2), 'ico-s')}${GOODS[id].price}</em></div>`).join('')}</div>`);
+  },
+  fishCount() { // 위쪽 '오늘 몇/20번' 표시와 버튼 잠그기
+    const n = this.game.fishUsed(), full = n >= FISH_DAILY;
     $('#fishing [data-fish-count]').textContent = `오늘 ${n}/${FISH_DAILY}번`;
-    setHTML($('#fishing [data-fish-grades]'), Object.keys(FISH).reverse().map(id => `<div class="card fish-grade fish-${FISH[id].tone}">
-      ${good(id, 4, 'ico-fish')}${this.fishTag(id)}<b>${GOODS[id].name}</b><small>x${g.goodsCount(id)}</small></div>`).join(''));
     document.querySelectorAll('#fishing [data-act=fishing-start]').forEach(b => {
       b.disabled = full;
       if (full) b.textContent = '오늘은 다 낚았어요';

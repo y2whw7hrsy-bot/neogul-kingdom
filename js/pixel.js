@@ -1,5 +1,5 @@
 // 픽셀 그리드 유틸: 도형을 픽셀 단위로 찍고, 자동 외곽선을 두른 뒤 캔버스로 굽습니다.
-import { PAL } from './palette.js?v=3c6e3f75f5';
+import { PAL } from './palette.js?v=d8438bb0bf';
 
 const rgbCache = {};
 function rgb(hex) {
@@ -42,6 +42,7 @@ export class Grid {
   }
   line(x0, y0, x1, y1, c) {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    if (![x0, y0, x1, y1].every(Number.isFinite)) return this; // 숫자가 아니면 끝없이 돌 수 있어요
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
     let err = dx + dy;
     for (;;) {
