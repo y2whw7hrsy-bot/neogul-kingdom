@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>너굴 왕국</title>
+  <meta name="description" content="픽셀 너구리를 모으고 꾸미는 숲속 마당 게임">
+  <meta name="theme-color" content="#a7b095">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="너굴 왕국">
+  <link rel="manifest" href="manifest.webmanifest?v=1ed1ea8825">
+  <link rel="apple-touch-icon" href="icons/icon-180.png?v=1ed1ea8825">
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=1ed1ea8825">
+  <link rel="stylesheet" href="css/fonts.css?v=1ed1ea8825">
+  <link rel="stylesheet" href="css/style.css?v=1ed1ea8825">
+  <link rel="stylesheet" href="css/crayon.css?v=1ed1ea8825">
+</head>
+<body>
+  <div id="app">
+    <main>
+      <section id="tab-yard" class="tab active" aria-label="마당">
+        <canvas id="yard"></canvas>
+        <div id="place-banner"></div>
+        <!-- 마당 사이드: 왼쪽 출석 → 가방, 오른쪽 메뉴 -->
+        <div id="side" class="side">
+          <button class="side-btn" data-act="attend" aria-label="출석 체크"><img class="px-img" alt="" data-side="calendar"><i class="side-dot" data-side-dot></i></button>
+          <button class="side-btn" data-act="bag" aria-label="가방"><img class="px-img" alt="" data-side="bag"></button>
+          <button class="side-btn" data-act="quest" aria-label="오늘의 퀘스트"><img class="px-img" alt="" data-side="quest"><i class="side-dot" data-quest-dot></i></button>
+        </div>
+        <div class="side side-right">
+          <button class="side-btn" data-act="menu" aria-label="메뉴"><img class="px-img" alt="" data-side="menu"></button>
+          <button class="side-btn" data-act="dress" aria-label="꾸미기"><img class="px-img" alt="" data-side="face"></button>
+        </div>
+        <div id="yard-hint"></div>
+      </section>
+      <section id="tab-gacha" class="tab panel" aria-label="캡슐"><div class="inner"></div></section>
+      <section id="tab-deco" class="tab panel" aria-label="꾸미기·도감"><div class="inner"></div></section>
+      <section id="tab-room" class="tab panel" aria-label="너구리 방"><div class="inner"></div></section>
+      <section id="tab-walk" class="tab panel" aria-label="마실"><div class="inner"></div></section>
+      <section id="tab-shop" class="tab panel" aria-label="상점"><div class="inner"></div></section>
+    </main>
+
+    <header id="hud" class="hud"></header>
+    <div id="toasts" aria-live="polite"></div>
+
+    <nav class="tabbar" role="tablist">
+      <button data-tab="yard" class="on" role="tab" aria-selected="true"><span class="tab-ico"><img class="px-img" alt=""></span><span class="tab-lbl">마당</span></button>
+      <button data-tab="gacha" role="tab"><span class="tab-ico"><img class="px-img" alt=""></span><span class="tab-lbl">캡슐</span></button>
+      <button data-tab="room" role="tab"><span class="tab-ico"><img class="px-img" alt=""></span><span class="tab-lbl">방</span></button>
+      <button data-tab="walk" role="tab"><span class="tab-ico"><img class="px-img" alt=""></span><span class="tab-lbl">마실</span></button>
+      <button data-tab="shop" role="tab"><span class="tab-ico"><img class="px-img" alt=""></span><span class="tab-lbl">상점</span></button>
+    </nav>
+
+    <!-- 캡슐 뽑기 연출 -->
+    <div id="gacha" class="overlay" role="dialog" aria-label="캡슐 뽑기">
+      <div class="gacha-stage">
+        <canvas class="rays"></canvas>
+        <img class="capsule px-img" alt="">
+        <div class="gacha-card px-box"></div>
+      </div>
+    </div>
+
+    <!-- 우물 낚시 -->
+    <div id="fishing" class="overlay" role="dialog" aria-label="우물 낚시">
+      <div class="mg-panel px-box">
+        <div class="mg-head"><b>우물 낚시</b><span><em class="fish-count" data-fish-count></em></span>
+          <button class="icon-btn px-box" data-act="fishing-close" aria-label="닫기"><img class="px-img ico-s" alt="" src=""></button></div>
+        <div class="mg-stage">
+          <canvas></canvas>
+          <div class="mg-intro show"><div class="mg-card px-box"><h3>우물 낚시</h3>
+            <p class="sub">꾹 누르면 초록 막대가 올라가고<br>손을 떼면 내려가요.<br>물고기를 막대 안에 가둬<br>게이지를 채워요!</p>
+            <button class="btn primary" data-act="fishing-start">낚싯줄 던지기</button></div></div>
+          <div class="mg-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 너구리 꾸미기 -->
+    <div id="dress" class="overlay bag-overlay" role="dialog" aria-label="너구리 꾸미기">
+      <div class="bag-panel dress-panel px-box">
+        <div class="modal-head"><h3>꾸미기</h3><button class="icon-btn px-box" data-act="dress-close" aria-label="닫기"><img class="px-img ico-s" alt=""></button></div>
+        <div class="dress-top"></div>
+        <div class="dress-items"></div>
+      </div>
+    </div>
+
+    <!-- 마실 출발 장면 -->
+    <div id="parade" class="overlay" role="dialog" aria-label="마실 출발">
+      <div class="parade-card px-box"><p></p><canvas></canvas><button class="btn primary" data-act="parade-close">잘 다녀와!</button></div>
+    </div>
+
+    <!-- 가방: 가진 아이템 목록 -->
+    <div id="bag" class="overlay bag-overlay" role="dialog" aria-label="가방">
+      <div class="bag-panel px-box">
+        <div class="modal-head"><h3>가방</h3><button class="icon-btn px-box" data-act="bag-close" aria-label="닫기"><img class="px-img ico-s" alt="" data-close></button></div>
+        <div class="bag-body"></div>
+      </div>
+    </div>
+
+    <!-- 첫 안내: 눌러야 할 곳을 밝게 비추고 말풍선으로 설명 -->
+    <div id="coach" class="coach" role="dialog" aria-label="게임 안내"><div class="coach-ring"></div><div class="coach-card"><img class="coach-rac px-img" alt="안내하는 너구리"><div class="coach-bubble px-box"></div></div></div>
+
+    <div id="modal" class="modal" role="dialog">
+      <div class="modal-backdrop" data-act="close-modal"></div>
+      <div class="modal-panel px-box"><div class="modal-body"></div></div>
+    </div>
+  </div>
+  <script type="module" src="js/main.js?v=1ed1ea8825"></script>
+</body>
+</html>

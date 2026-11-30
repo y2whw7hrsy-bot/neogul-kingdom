@@ -1,0 +1,17 @@
+{
+  "name": "너굴 왕국",
+  "short_name": "너굴 왕국",
+  "description": "픽셀 너구리를 모으고 꾸미는 숲속 마당 게임",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#a7b095",
+  "theme_color": "#a7b095",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

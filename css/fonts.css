@@ -1,0 +1,17 @@
+/* 게임 기본 글씨체: 카페24 써라운드 (SIL OFL 1.1, 라이선스는 설정 → 오픈소스 및 폰트 라이선스)
+   지금은 CDN 에서 불러와요. 앱 출시·오프라인용으로는 assets/fonts/ 에 원본 파일을 넣고
+   아래 '로컬 파일' 두 줄의 주석을 풀어요 (그러면 파일을 먼저 써요)
+   ※ OFL: 글꼴 이름이 예약돼 있으니 파일을 자르거나(서브셋) 고치지 말고 원본 그대로 넣어요 */
+@font-face {
+  font-family: 'Cafe24 Ssurround';
+  font-weight: 100 900;       /* 한 가지 굵기라 굵은 글씨도 같은 파일 (가짜 굵게 만들지 않기) */
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00A8, U+00AA-2038, U+203A-2191, U+2193-10FFFF; /* © ‹ → 는 이 글꼴에 없어 기본 글꼴로 */
+  size-adjust: 93%;           /* 통통한 글자가 칸을 넘치지 않게 */
+  /* 로컬 파일: 아래 src 의 맨 앞에 옮겨 써요
+     url('../assets/fonts/Cafe24Ssurround.woff2') format('woff2'),
+     url('../assets/fonts/Cafe24Ssurround.ttf') format('truetype'), */
+  src: url('https://cdn.jsdelivr.net/gh/fonts-archive/Cafe24Ssurround/Cafe24Ssurround.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/gh/fonts-archive/Cafe24Ssurround/Cafe24Ssurround.woff') format('woff');
+}
