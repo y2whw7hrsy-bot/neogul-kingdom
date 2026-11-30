@@ -1,12 +1,13 @@
 // 너구리 방: 벽·바닥 그리기, 가구와 너구리를 앞뒤 순서대로 올리기, 손가락 위치로 가구 고르기.
-import { PAL } from './palette.js?v=99bd234a80';
-import { Grid } from './pixel.js?v=99bd234a80';
-import { ITEMS, FURNI } from './data.js?v=99bd234a80';
-import { furniGrid, surfaceGrid } from './furniture.js?v=99bd234a80';
-import { floorHD } from './art.js?v=99bd234a80';
-import { wallHD } from './art_croissant.js?v=99bd234a80';
-import { drawFx } from './fxmotion.js?v=99bd234a80';
-import { raccoonCanvas, bgSprite, soft, RW, RH } from './sprites.js?v=99bd234a80';
+import { PAL } from './palette.js?v=28451249e5';
+import { Grid } from './pixel.js?v=28451249e5';
+import { ITEMS, FURNI } from './data.js?v=28451249e5';
+import { furniGrid, surfaceGrid } from './furniture.js?v=28451249e5';
+import { floorHD } from './art.js?v=28451249e5';
+import { wallHD } from './art_croissant.js?v=28451249e5';
+import { drawFx } from './fxmotion.js?v=28451249e5';
+import { roomSet, drawSetFx } from './roomset.js?v=28451249e5';
+import { raccoonCanvas, bgSprite, soft, RW, RH } from './sprites.js?v=28451249e5';
 
 export const ROOM_W = 96, ROOM_H = 80, WALL_H = 44;
 const RAC_X = 34, RAC_Y = 49, RAC_FOOT = RAC_Y + 22;
@@ -87,6 +88,8 @@ export function drawRoom(ctx, room, look, equip, selected, bob, blocked) {
     if (fx) drawFx(ctx, fx, RAC_X + 13, RAC_FOOT - bob, performance.now() / 1000);
   } });
   layers.sort((a, b) => a.z - b.z).forEach(l => l.draw());
+  const set = roomSet(room); // 세트를 다 놓은 방은 특별 효과
+  if (set?.done) drawSetFx(ctx, set.box, ROOM_W, ROOM_H, performance.now() / 1000);
   const s = furni.find(p => p.id === selected);
   if (s) { // 고른 가구는 점선 테두리, 놓을 수 없는 자리면 붉은 테두리
     const f = FURNI[ITEMS[s.id].type];

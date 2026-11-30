@@ -1,8 +1,8 @@
 // 첫 안내: 실제 화면의 버튼을 밝게 비추고, 눌러서 따라가게 해요. UI 에 합쳐서 써요 (this = ui).
 // 단계: target 눌러야 할 곳(요소 또는 canvas 안의 네모), done 이 참이 되면 다음으로, next 가 있으면 말풍선 버튼으로 다음.
-import { ATTEND_REWARDS, YARD_AREA, BUNDLE, SLOTS, ITEMS, MERCHANT, FISH_DAILY } from './data.js?v=99bd234a80';
-import { $, setHTML } from './uikit.js?v=99bd234a80';
-import { raccoonURL } from './sprites.js?v=99bd234a80';
+import { ATTEND_REWARDS, YARD_AREA, BUNDLE, SLOTS, ITEMS, MERCHANT, FISH_DAILY } from './data.js?v=28451249e5';
+import { $, setHTML } from './uikit.js?v=28451249e5';
+import { raccoonURL, arrowURL } from './sprites.js?v=28451249e5';
 
 const el = s => () => document.querySelector(s);
 const modalOpen = () => $('#modal').classList.contains('show');
@@ -226,5 +226,26 @@ export const coachUI = {
       this.coachWalkT = setTimeout(() => card.classList.remove('walking'), 520);
     }
     card.style.top = `${Math.round(top)}px`;
+    this.coachPoint(rect, app, top, h, hudTop);
+  },
+  // 빨간 화살표: 눌러야 할 곳 위에서 콕콕. 위가 좁거나 말풍선에 가리면 아래에서 위로 가리켜요
+  coachPoint(rect, app, cardTop, cardH, hudTop) {
+    const arrow = $('#coach .coach-arrow');
+    arrow.style.display = rect ? 'block' : 'none';
+    if (!rect) return;
+    if (!arrow.src) arrow.src = arrowURL();
+    // 넓은 버튼은 가운데 글을 가리지 않게 오른쪽 끝을 가리켜요
+    const W = 33, H = 39, mid = rect.width > 200 ? rect.right - 44 : rect.left + rect.width / 2;
+    const x = Math.max(2, Math.min(app.width - W - 2, mid - app.left - W / 2));
+    const above = rect.top - app.top - H - 6, below = rect.bottom - app.top + 6;
+    const clash = y => y + H + 9 > cardTop && y < cardTop + cardH;
+    let up = above < hudTop || clash(above);
+    if (up && below + H + 9 > app.height && above - cardH - 12 >= hudTop) { // 독처럼 맨 아래: 말풍선을 화살표 위로
+      $('#coach .coach-card').style.top = `${Math.round(above - cardH - 12)}px`;
+      up = false;
+    }
+    arrow.classList.toggle('up', up);
+    arrow.style.left = `${Math.round(x)}px`;
+    arrow.style.top = `${Math.round(up ? below : above)}px`;
   },
 };

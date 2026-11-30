@@ -1,9 +1,9 @@
-import { createStorage } from './storage.js?v=99bd234a80';
-import { Game } from './game.js?v=99bd234a80';
-import { YardScene } from './yard.js?v=99bd234a80';
-import { UI } from './ui.js?v=99bd234a80';
-import { itemURL, itemTileURL } from './sprites.js?v=99bd234a80';
-import { initBackNav } from './backnav.js?v=99bd234a80';
+import { createStorage } from './storage.js?v=28451249e5';
+import { Game } from './game.js?v=28451249e5';
+import { YardScene } from './yard.js?v=28451249e5';
+import { UI } from './ui.js?v=28451249e5';
+import { itemURL, itemTileURL } from './sprites.js?v=28451249e5';
+import { initBackNav } from './backnav.js?v=28451249e5';
 
 const game = new Game(createStorage());
 await game.load();
@@ -27,7 +27,7 @@ function prewarm(items) {
 // 아이폰에서 누르는 순간 버튼이 바로 눌려 보이게
 document.addEventListener('touchstart', () => {}, { passive: true });
 // 화면 장식 그림은 처음에 한 번에 받아 둬요 (누를 때 늦게 나타나지 않게)
-for (const n of ['frame-a', 'frame-b', 'paper', 'slot-normal', 'slot-rare', 'slot-epic', 'slot-legend', 'scribble-sage', ...['paper', 'paper-b', 'cream', 'sage', 'straw', 'rose', 'glow'].map(c => `circle-${c}`)]) new Image().src = `assets/ui/${n}.png?v=99bd234a80`;
+for (const n of ['frame-a', 'frame-b', 'paper', 'slot-normal', 'slot-rare', 'slot-epic', 'slot-legend', 'scribble-sage', ...['paper', 'paper-b', 'cream', 'sage', 'straw', 'rose', 'glow'].map(c => `circle-${c}`)]) new Image().src = `assets/ui/${n}.png?v=28451249e5`;
 
 let drawnAt = 0, drawnW = 0;
 let last = performance.now();
@@ -54,5 +54,5 @@ window.addEventListener('pagehide', () => game.save());
 
 // 서비스 워커 (https 또는 localhost에서만 동작)
 if (!window.Capacitor && 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
-  navigator.serviceWorker.register('./sw.js?v=99bd234a80').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=28451249e5').catch(() => {});
 }

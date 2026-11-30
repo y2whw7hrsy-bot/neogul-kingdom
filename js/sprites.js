@@ -1,14 +1,14 @@
 // 도트 그래픽 생성기: 너구리 스프라이트(표정/포즈/성장/개체차), 먹이·소품·재료 아이콘, 마당 배경.
-import { PAL } from './palette.js?v=99bd234a80';
-import { Grid, fromMap, mulberry32 } from './pixel.js?v=99bd234a80';
-import { ITEMS, FURNI, NPCS, RARITY, FISH } from './data.js?v=99bd234a80';
-import { furniGrid, swatchGrid } from './furniture.js?v=99bd234a80';
-import { wallHD } from './art_croissant.js?v=99bd234a80';
-import { fxGrid, fxIcon } from './fxart.js?v=99bd234a80';
-import { MUSHROOMS } from './fairyring.js?v=99bd234a80';
-import { paintDeco } from './racdeco.js?v=99bd234a80';
-import { accLayer, accIcon, bgHD, floorHD, goodGrid, soilGrid, pouchGrid, yardArtGrid, uiArtGrid } from './art.js?v=99bd234a80';
-import { fishGrid } from './fishart.js?v=99bd234a80';
+import { PAL } from './palette.js?v=28451249e5';
+import { Grid, fromMap, mulberry32 } from './pixel.js?v=28451249e5';
+import { ITEMS, FURNI, NPCS, RARITY, FISH } from './data.js?v=28451249e5';
+import { furniGrid, swatchGrid } from './furniture.js?v=28451249e5';
+import { wallHD } from './art_croissant.js?v=28451249e5';
+import { fxGrid, fxIcon } from './fxart.js?v=28451249e5';
+import { MUSHROOMS } from './fairyring.js?v=28451249e5';
+import { paintDeco } from './racdeco.js?v=28451249e5';
+import { accLayer, accIcon, bgHD, floorHD, goodGrid, soilGrid, pouchGrid, yardArtGrid, uiArtGrid, arrowGrid } from './art.js?v=28451249e5';
+import { fishGrid } from './fishart.js?v=28451249e5';
 
 const cache = new Map();
 function cached(key, make) {
@@ -646,11 +646,12 @@ export function fishCanvas(id, frame = 0) {
   const f = ((Math.floor(frame) % 4) + 4) % 4; // 항상 0~3
   return cached(`fi${id}${f}`, () => fishGrid(id, soft, f).toCanvas());
 }
-// 물고기는 두 배 세밀한 그림(fishart.js?v=99bd234a80)이라 절반 배율로 구워요
+// 물고기는 두 배 세밀한 그림(fishart.js?v=28451249e5)이라 절반 배율로 구워요
 export function goodURL(key, scale = 3) {
   return cached(`gu${key}${scale}`, () => (FISH[key] ? fishGrid(key, soft, 1).toCanvas(Math.ceil(scale / 2)) : goodGrid(key, soft).toCanvas(scale)).toDataURL());
 }
 
+export function arrowURL() { return cached('arrow', () => arrowGrid().toCanvas(3).toDataURL()); }
 export function soilURL(stage, crop) { return cached(`so${stage}${crop}`, () => soilGrid(stage, crop, soft).toCanvas(4).toDataURL()); }
 export function pouchURL(crop) { return cached(`po${crop}`, () => pouchGrid(crop, soft).toCanvas(4).toDataURL()); }
 export function yardArtCanvas(key) { return cached(`ya${key}`, () => yardArtGrid(key, soft).toCanvas()); }

@@ -1,7 +1,7 @@
 // 크루아상 캡슐의 세밀한 그림 (작은 도트, 등급이 높을수록 화려하게).
 // 가구·벽지는 방 도트의 2배 해상도, 
-import { PAL as P } from './palette.js?v=99bd234a80';
-import { Grid, fromMap } from './pixel.js?v=99bd234a80';
+import { PAL as P } from './palette.js?v=28451249e5';
+import { Grid, fromMap } from './pixel.js?v=28451249e5';
 
 /* ── 그리기 도우미: 왼쪽 위에서 빛이 드는 3단 명암. 조각마다 외곽선을 둘러 겹쳐요 ── */
 function part(g, soft, draw) { const l = new Grid(g.w, g.h); draw(l); l.selout(soft); g.blit(l); }

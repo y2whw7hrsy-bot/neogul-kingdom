@@ -1,5 +1,5 @@
 // 픽셀 그리드 유틸: 도형을 픽셀 단위로 찍고, 자동 외곽선을 두른 뒤 캔버스로 굽습니다.
-import { PAL } from './palette.js?v=99bd234a80';
+import { PAL } from './palette.js?v=28451249e5';
 
 const rgbCache = {};
 function rgb(hex) {

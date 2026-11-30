@@ -1,7 +1,7 @@
 // 세밀한 도트(너구리 도트의 2배 해상도): 캡슐 아이템과 낚시·텃밭·산책 물건.
 // 글자 한 칸이 색 하나예요 (pixel.js 의 CH 표). 외곽선은 자동으로 둘러요.
-import { PAL } from './palette.js?v=99bd234a80';
-import { Grid, fromMap } from './pixel.js?v=99bd234a80';
+import { PAL } from './palette.js?v=28451249e5';
+import { Grid, fromMap } from './pixel.js?v=28451249e5';
 
 /* ───────── 악세서리: top = 56×48 너구리 그림에서 놓이는 윗줄, dx = 가운데에서 옮김 ───────── */
 export const HD_ACC = {
@@ -197,6 +197,8 @@ const GOOD = {
   strawberry: ['....vv.vv....', '.....vvv.....', '..aaavvvaaa..', '.aagaaaaagaa.', '.aaaagaaaaaa.', '.agaaaaagaaa.', '..aaagaaaga..', '...aaaaaaa...', '.....aaa.....'],
   carrot: ['.......vp.vp.', '........vpvv.', '.......eevv..', '.....eeeee...', '....eseeee...', '...eeeeze....', '..esezee.....', '.eeeee.......', 'zee..........'],
   pumpkin: ['......vv.....', '.....vv......', '..eeeevveee..', '.eseezeezeee.', 'eseezeeezeeee', 'eseezeeezeeee', 'eeeezeeezeeee', '.eeezeeezeee.', '..eeeeeeeee..'],
+  radish: ['....vv.vv....', '.....vvv.....', '......v......', '....fffff....', '...ffffffc...', '...fffffcc...', '....ffffc....', '.....ffc.....', '......c......'],
+  corn: ['.........ggg.', '.......ggsgg.', '......gsgsgg.', '.....gsgsgsg.', '....vgsgsgg..', '...vpgsgsg...', '..vppvgsg....', '.vppvvpv.....', 'vvv..vv......'],
   goldpumpkin: ['......vv.....', '.....vv......', '..ggggvvggg..', '.gfggsggsggg.', 'gfggsgggsgggg', 'gfggsgggsgggg', 'ggggsgggsgggg', '.gggsgggsggg.', '..ggggggggg..'],
   minnow: ['.............', '..ddddd...d..', '.dfdddddd.dd.', 'dkdddddddddd.', '.dqqqqqdd.dd.', '..qqqqq...d..'],
   carp: ['....tt.......', '..ttttttt..t.', '.tstststtt.tt', 'tksttststtttt', 'tsssssssst.tt', '.cccccccc..t.', '...ww........'],
@@ -303,6 +305,10 @@ const YARD_ART = {
   cart: ['.....ee....vv..pp...........', '....eeee..appaappa..........', '...ttttttttttttttttttttt....', '...tssssssssssssssssssst....', '...wwwwwwwwwwwwwwwwwwwwwbbbb', '...wttwttwttwttwttwttwtw..bb', '...wttwttwttwttwttwttwtw....', '...wwwwwwwwwwwwwwwwwwwww....', '.....bbbb..........bbbb.....', '....bwwwwb........bwwwwb....', '....bwttwb........bwttwb....', '....bwttwb........bwttwb....', '....bwwwwb........bwwwwb....', '.....bbbb..........bbbb.....'],
   sign: ['ttttttttttt', 'tsssssssast', 'tswwsswwsst', 'tsssssssast', 'tswwwswwsst', 'tsssssssast', 'ttttttttttt', '....bwb....', '....bwb....', '....bwb....', '...obwbo...'],
 };
+// 튜토리얼에서 눌러야 할 곳을 가리키는 빨간 화살표 (크림 테두리 + 진한 외곽선)
+export function arrowGrid() {
+  return fromMap(['..kkkkkkk..', '..kfffffk..', '..kfraafk..', '..kfraafk..', '..kfraafk..', 'kkkfraafkkk', 'kfffraafffk', 'kfraaaaaafk', '.kfaaaaafk.', '..kfaaafk..', '...kfafk...', '....kfk....', '.....k.....']);
+}
 export function yardArtGrid(key, soft) { const m = fromMap(YARD_ART[key]); return outlined(m, m.w + 2, m.h + 2, 1, 1, soft); }
 
 /* ───────── 화면 버튼 아이콘 (물건 아이콘과 같은 그림체) ───────── */

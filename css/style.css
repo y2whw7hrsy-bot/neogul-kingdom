@@ -73,6 +73,10 @@ main { position: relative; flex: 1; min-height: 0; }
 
 /* ── 마당 ── */
 #tab-yard.active { display: flex; align-items: center; justify-content: center; background: var(--sage); }
+/* 낮밤: 마당 화면의 바탕색 (terrain.js TIMES 의 색을 풀빛에 곱한 값) */
+#app[data-time="morning"]:has(#tab-yard.active), #app[data-time="morning"] #tab-yard.active { background: #a7a481; }
+#app[data-time="evening"]:has(#tab-yard.active), #app[data-time="evening"] #tab-yard.active { background: #a79a74; }
+#app[data-time="night"]:has(#tab-yard.active), #app[data-time="night"] #tab-yard.active { background: #8b968f; }
 #yard { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
 #yard-hint { position: absolute; left: 16px; right: 16px; bottom: 16px; display: none; }
 #yard-hint.show { display: block; }
@@ -683,6 +687,11 @@ main { position: relative; flex: 1; min-height: 0; }
 .room-stage { display: flex; justify-content: center; }
 .room-cv { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; border-radius: var(--r-m); box-shadow: 0 0 0 2px var(--line); }
 .room-tools { margin: 10px 0 6px; }
+.set-line { margin: 2px 0 6px; text-align: center; font-size: 11px; line-height: 1.5; color: var(--wood); }
+.set-line.done { font-size: 14px; color: var(--ink); }
+.set-line.done b, .set-mark { position: relative; isolation: isolate; display: inline-block; padding: 0 8px; color: var(--ink); }
+.set-line.done b::before, .set-mark::before { content: ''; position: absolute; z-index: -1; left: 0; right: -2px; top: 45%; bottom: 0; background: #F5D375; border-radius: 7px 3px 8px 4px / 5px 8px 3px 7px; transform: rotate(-2deg); }
+.set-mark { font-size: 11px; font-weight: 700; }
 .room-who { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 13px; }
 .room-who b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-who .btn { width: auto; flex: none; margin: 0; min-height: 36px; padding: 4px 16px; }
@@ -737,7 +746,19 @@ main { position: relative; flex: 1; min-height: 0; }
 .speech { margin: 6px 0; padding: 10px 12px; border-radius: var(--r-m); background: var(--fur); border: 2px solid var(--line); text-align: center; font-weight: 600; }
 .need-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
 .need-row .need { height: 32px; border-radius: var(--pill); }
-.seed-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.seed-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 4px; } /* 씨앗 6종: 3×2 */
+/* 텃밭 창은 스크롤 없이 한 화면에: 화면 높이에 맞춰 흙과 씨앗 크기를 줄여요 */
+.modal-panel:has(.garden-bed) { max-height: calc(100% - var(--safe-t, 0px) - 16px); }
+.modal-panel:has(.garden-bed) .row-label { margin: 6px 0 4px; }
+.modal-panel:has(.garden-bed) .sub { margin: 4px 0 0; }
+.modal-panel .garden-bed { gap: 4px 6px; padding: 8px 8px 6px; }
+.modal-panel .garden-bed .soil-img { width: auto; max-width: 100%; height: min(88px, 10.5vh); }
+.modal-panel .seed { padding: 2px 0; gap: 0; }
+.modal-panel .seed-pic { width: min(54px, 6.8vh); height: min(54px, 6.8vh); }
+.modal-panel .seed-bag { width: 74%; height: 80%; }
+#app.coach-docked .garden-bed .soil-img { height: min(58px, 7vh); }
+#app.coach-docked .seed-pic { width: min(40px, 5vh); height: min(40px, 5vh); }
+#app.coach-docked .modal-panel:has(.garden-bed) .sub { display: none; }
 .seed { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 6px 0 4px; background: none; border: 0; font: inherit; color: var(--ink); cursor: pointer; }
 .seed-pic { position: relative; display: flex; align-items: center; justify-content: center; width: 62px; height: 62px; max-width: 100%; border-radius: 50%; background: var(--c-paper); border: 3px solid #e3d6bd; }
 .seed-bag { width: 46px; height: 50px; object-fit: contain; }
@@ -789,15 +810,19 @@ main { position: relative; flex: 1; min-height: 0; }
 /* 첫 안내: 눌러야 할 곳만 밝게 (블러 없이 어둡게 덮기) */
 .coach { position: absolute; inset: 0; z-index: 60; display: none; pointer-events: none; overflow: hidden; }
 .coach.show { display: block; }
-.coach.dim { background: rgba(59, 44, 37, .45); }
-.coach-ring { position: absolute; border: 3px solid var(--glow); border-radius: var(--r-m); box-shadow: 0 0 0 9999px rgba(59, 44, 37, .45); animation: coach-pulse 1s steps(2) infinite; }
+.coach.dim { background: rgba(24, 20, 19, .66); }
+.coach-ring { position: absolute; border: 3px solid var(--glow); border-radius: var(--r-m); box-shadow: 0 0 0 9999px rgba(24, 20, 19, .66); animation: coach-pulse 1s steps(2) infinite; } /* 바깥은 어둡게, 눌러야 할 곳만 환하게 */
+.coach-arrow { position: absolute; width: 33px; height: 39px; margin: 0; image-rendering: pixelated; pointer-events: none; animation: coach-point .5s ease-in-out infinite alternate; }
+.coach-arrow.up { animation-name: coach-point-up; }
+@keyframes coach-point { from { transform: translateY(-9px); } to { transform: translateY(0); } }
+@keyframes coach-point-up { from { transform: translateY(9px) scaleY(-1); } to { transform: translateY(0) scaleY(-1); } }
 @keyframes coach-pulse { 50% { border-color: var(--ember); } }
 .coach-card { position: absolute; left: 16px; right: 16px; padding: 12px 16px; background: var(--fur); text-align: center; pointer-events: auto; border-radius: var(--r-l); }
 .coach-card small { font-size: 11px; color: var(--wood); }
 .coach-card h3 { margin: 2px 0; font-size: 15px; font-weight: 700; }
 .coach-card p { margin: 0; font-size: 13px; color: var(--bark); word-break: keep-all; }
 .coach-card .btn { margin-top: 10px; }
-@media (prefers-reduced-motion: reduce) { .coach-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .coach-ring, .coach-arrow { animation: none; } .coach-arrow.up { transform: scaleY(-1); } }
 
 /* ───────── 황금 상점 ───────── */
 .keeper { position: relative; }

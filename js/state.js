@@ -1,5 +1,5 @@
 // 세이브 데이터 구조 v3 (시즌 캡슐 · 꾸미기)
-import { slotOf, START_ACORNS, STARTERS, ITEMS, YARD_MAX, ROOM_MAX, EXCHANGE, PLOTS, NICK_ADJ, NICK_COLOR } from './data.js?v=99bd234a80';
+import { slotOf, START_ACORNS, STARTERS, ITEMS, YARD_MAX, ROOM_MAX, EXCHANGE, PLOTS, NICK_ADJ, NICK_COLOR, CROPS, GOODS } from './data.js?v=28451249e5';
 
 export function randomNick() {
   const p = a => a[Math.floor(Math.random() * a.length)];
@@ -90,7 +90,10 @@ export function migrate(s) {
   out.equip = Object.fromEntries(Object.entries(out.equip).map(([id, eq]) => [id, Object.fromEntries(Object.entries(eq || {}).map(([k, v]) => [k, ITEMS[v] ? v : null]))]));
   // 예전에는 목 장식도 머리 자리에 있었어요 → 목 자리로 옮기기
   for (const eq of Object.values(out.equip)) if (eq.acc && slotOf(ITEMS[eq.acc]) === 'neck') { eq.neck = eq.acc; eq.acc = null; }
-  out.garden = Array.from({ length: PLOTS }, (_, i) => out.garden?.[i] || null);
+  out.garden = Array.from({ length: PLOTS }, (_, i) => (CROPS[out.garden?.[i]?.crop] ? out.garden[i] : null));
+  // 지금은 없는 작물·물건은 저장에서 빼기
+  out.seeds = Object.fromEntries(Object.entries(out.seeds || {}).filter(([id]) => CROPS[id]));
+  out.goods = Object.fromEntries(Object.entries(out.goods || {}).filter(([id]) => GOODS[id]));
   if (out.walk) { out.walk.ids = out.walk.ids.filter(id => ITEMS[id]); if (!out.walk.ids.length) out.walk = null; }
   out.rooms = Array.from({ length: Math.max(ROOM_MAX, out.rooms.length) }, (_, i) => out.rooms[i] || { rid: null, furni: [] }).slice(0, ROOM_MAX).map(r => ({ rid: ITEMS[r.rid] ? r.rid : null, furni: (r.furni || []).filter(p => ITEMS[p.id]), floor: ITEMS[r.floor] ? r.floor : null, wall: ITEMS[r.wall] ? r.wall : null }));
   return out;

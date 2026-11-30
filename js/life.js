@@ -1,5 +1,5 @@
 // 생활 규칙: 매일 퀘스트 · 텃밭 · 낚시 · 보물 상인 · 너구리 마실. Game 에 합쳐서 써요 (this = game).
-import { GOODS, GOLD_NAME, CROPS, PLOTS, FISH, FISH_DAILY, BUNDLE, MERCHANT, SEED_DROP, WALK, QUESTS, YARD_AREA, ITEMS } from './data.js?v=99bd234a80';
+import { GOODS, GOLD_NAME, CROPS, PLOTS, FISH, FISH_DAILY, BUNDLE, MERCHANT, WALK, QUESTS, YARD_AREA, ITEMS } from './data.js?v=28451249e5';
 
 const MIN = 60000;
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -163,7 +163,7 @@ export const life = {
     }
     const ok = this.goodsCount(m.crop) >= m.n && fish.length >= m.fish;
     const rare = !!CROPS[m.crop].rare;
-    const pay = (rare ? MERCHANT.rarePay : MERCHANT.cropPay) * m.n + fish.reduce((s, id) => s + GOODS[id].price * MERCHANT.fishRate, 0);
+    const pay = (rare ? MERCHANT.rarePay : GOODS[m.crop].price * MERCHANT.cropRate) * m.n + fish.reduce((s, id) => s + GOODS[id].price * MERCHANT.fishRate, 0);
     return { ok, fish, pay, rare };
   },
   deliver() {
@@ -185,10 +185,10 @@ export const life = {
   walkLimit() { return Math.min(WALK.max, Math.max(1, this.state.raccoons.length - 1)); },
   walking(id) { return !!this.state.walk?.ids.includes(id); },
   walkLeft() { return this.state.walk ? Math.max(0, this.state.walk.endsAt - Date.now()) : 0; },
-  startWalk(ids, place, minutes) {
-    const list = [...new Set(ids)].filter(id => this.state.raccoons.includes(id)).slice(0, this.walkLimit());
-    if (this.state.walk || !list.length || !WALK.places[place] || !WALK.times[minutes]) return false;
-    this.state.walk = { ids: list, place, minutes, endsAt: Date.now() + minutes * MIN };
+  startWalk(ids, place) {
+    const list = [...new Set(ids)].filter(id => this.state.raccoons.includes(id)).slice(0, this.walkLimit()), p = WALK.places[place];
+    if (this.state.walk || !list.length || !p) return false;
+    this.state.walk = { ids: list, place, minutes: p.minutes, endsAt: Date.now() + p.minutes * MIN };
     this.scene?.syncResidents(this.residents());
     this.changed();
     return true;
@@ -196,16 +196,18 @@ export const life = {
   claimWalk() {
     const w = this.state.walk;
     if (!w || this.walkLeft()) return null;
-    const t = WALK.times[w.minutes], goods = {};
+    // 보상은 걸린 시간에 맞춰요 (예전에 보낸 15·30분 마실도 같은 시간의 장소로)
+    const t = Object.values(WALK.places).find(p => p.minutes === w.minutes) || WALK.places[w.place], goods = {};
     let acorns = 0, gold = 0;
     for (let k = 0; k < w.ids.length; k++) {
       acorns += rnd(...t.acorns);
-      for (const id of shuffle(WALK.junk[w.place]).slice(0, t.junk)) goods[id] = (goods[id] || 0) + 1;
-      if (Math.random() < WALK.gold) gold++;
+      const n = Math.floor(t.junk) + (Math.random() < t.junk % 1 ? 1 : 0);
+      for (const id of shuffle(t.loot).slice(0, n)) goods[id] = (goods[id] || 0) + 1;
+      if (Math.random() < t.gold) gold++;
     }
-    const seeds = {}, kinds = rare => Object.keys(CROPS).filter(id => !!CROPS[id].rare === rare);
-    for (let k = rnd(...SEED_DROP.normal); k > 0; k--) { const id = pick(kinds(false)); seeds[id] = (seeds[id] || 0) + 1; }
-    if (Math.random() < SEED_DROP.rare) { const id = pick(kinds(true)); seeds[id] = (seeds[id] || 0) + 1; }
+    const seeds = {};
+    for (let k = t.seeds; k > 0; k--) { const id = pick(t.kinds); seeds[id] = (seeds[id] || 0) + 1; }
+    if (Math.random() < t.rare) { const id = pick(Object.keys(CROPS).filter(c => CROPS[c].rare)); seeds[id] = (seeds[id] || 0) + 1; }
     for (const [id, n] of Object.entries(seeds)) this.state.seeds[id] = this.seedCount(id) + n;
     this.state.acorns += acorns;
     this.state.gold += gold;

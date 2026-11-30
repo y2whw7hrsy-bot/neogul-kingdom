@@ -1,8 +1,11 @@
 // 화면: 퀘스트 · 텃밭 · 낚시 · 보물 상인 · 너구리 마실. UI 에 합쳐서 써요 (this = ui).
-import { GOODS, GOLD_NAME, CROPS, PLOTS, MERCHANT, WALK, QUESTS, FISH, FISH_DAILY } from './data.js?v=99bd234a80';
-import { goodURL, soilURL, pouchURL, raccoonURL, raccoonCanvas, iconURL, RW, RH } from './sprites.js?v=99bd234a80';
-import { PAL } from './palette.js?v=99bd234a80';
-import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=99bd234a80';
+import { GOODS, GOLD_NAME, CROPS, PLOTS, MERCHANT, WALK, QUESTS, FISH, FISH_DAILY } from './data.js?v=28451249e5';
+import { goodURL, soilURL, pouchURL, raccoonURL, raccoonCanvas, iconURL, RW, RH } from './sprites.js?v=28451249e5';
+import { PAL } from './palette.js?v=28451249e5';
+import { $, esc, img, setHTML, secH, fmtLeft } from './uikit.js?v=28451249e5';
+
+const fmtMins = m => (m < 60 ? `${m}분` : `${m / 60}시간`);
+import { j } from './game.js?v=28451249e5';
 
 const good = (id, scale = 3, cls = 'ico-good') => img(goodURL(id, scale), cls);
 
@@ -66,10 +69,10 @@ export const lifeUI = {
       return `<button class="soil tap ${left ? '' : 'ready'}" data-act="soil" data-i="${i}" aria-label="${i + 1}번 땅, ${GOODS[p.crop].name}">${img(soilURL(stage, p.crop), 'soil-img')}
         <span>${left ? `${GOODS[p.crop].name} ${fmtLeft(left)}` : `${GOODS[p.crop].name} 수확!`}</span></button>`;
     }).join('');
-    // 희귀 씨앗 칸은 가지고 있을 때만 보여요
-    const seeds = Object.entries(CROPS).filter(([id, c]) => !c.rare || g.seedCount(id)).map(([id, c]) =>
-      `<button class="seed ${this.gardenSel === id ? 'on' : ''}" data-act="seed" data-id="${id}" aria-pressed="${this.gardenSel === id}" aria-label="${GOODS[id].name} 씨앗 ${g.seedCount(id)}개, ${c.mins / 60}시간" ${g.seedCount(id) ? '' : 'disabled'}>
-        <span class="seed-pic">${img(pouchURL(id), 'seed-bag')}<i class="seed-n">${g.seedCount(id)}</i></span><b>${GOODS[id].name}</b><small>${c.mins / 60}시간</small></button>`).join('');
+    // 씨앗 6칸(3×2)은 늘 같은 자리. 없는 씨앗은 흐리게 보여요
+    const seeds = Object.entries(CROPS).map(([id, c]) =>
+      `<button class="seed ${this.gardenSel === id ? 'on' : ''}" data-act="seed" data-id="${id}" aria-pressed="${this.gardenSel === id}" aria-label="${GOODS[id].name} 씨앗 ${g.seedCount(id)}개" ${g.seedCount(id) ? '' : 'disabled'}>
+        <span class="seed-pic">${img(pouchURL(id), 'seed-bag')}<i class="seed-n">${g.seedCount(id)}</i></span><b>${GOODS[id].name}</b><small>${fmtMins(c.mins)}</small></button>`).join('');
     this.modal('텃밭', `<div class="garden-bed">${soils}</div>
       <p class="row-label">${this.gardenSel ? `${GOODS[this.gardenSel].name} 씨앗을 뿌릴 땅을 눌러요` : '씨앗을 고른 다음 땅을 눌러요'}</p>
       <div class="seed-row">${seeds}</div>
@@ -140,7 +143,7 @@ export const lifeUI = {
     const face = id => `<div class="cc-pic">${img(raccoonURL(this.lookOf(id), 2), 'cc-img')}</div><b>${esc(g.displayName(id))}</b>`;
     if (w) {
       const done = !g.walkLeft();
-      setHTML(root, `<section class="sec">${secH('마실 중', WALK.places[w.place])}
+      setHTML(root, `<section class="sec">${secH('마실 중', WALK.places[w.place]?.name || '')}
         <div class="card walk-status"><p>${done ? '친구들이 돌아왔어요!' : '친구들이 돌아오기까지'}</p><b data-walk-left>${done ? '' : fmtLeft(g.walkLeft())}</b></div>
         <div class="walk-grid">${w.ids.map(id => `<div class="card codex-card">${face(id)}</div>`).join('')}</div>
         <button class="btn primary" data-act="walk-claim" ${done ? '' : 'disabled'}>${done ? '보따리 풀기' : '아직 마실 중이에요'}</button></section>`);
@@ -148,17 +151,17 @@ export const lifeUI = {
     }
     const sel = this.walkSel, limit = g.walkLimit();
     sel.ids = sel.ids.filter(id => st.raccoons.includes(id)).slice(0, limit);
-    const seg = (act, list, cur) => `<div class="seg">${list.map(([v, l]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
+    if (!WALK.places[sel.place]) sel.place = 'forest';
     setHTML(root, `<section class="sec">${secH('너구리 마실', `${sel.ids.length}/${limit}마리`)}
-      ${seg('walk-place', Object.entries(WALK.places), sel.place)}
-      ${seg('walk-time', Object.keys(WALK.times).map(m => [m, `${m}분`]), sel.minutes)}
+      <div class="walk-places">${Object.entries(WALK.places).map(([id, p]) => `<button class="card walk-place tap ${sel.place === id ? 'on' : ''}" data-act="walk-place" data-v="${id}" aria-pressed="${sel.place === id}">
+        <b>${p.name}</b><small>${fmtMins(p.minutes)}</small><em>${img(iconURL('ui', 'acorn', 2), 'ico-s')}${p.acorns[0]}~${p.acorns[1]}</em></button>`).join('')}</div>
       <p class="sub">친구가 많을수록 더 여럿이 갈 수 있어요 (최대 ${WALK.max}마리).</p>
       <div class="walk-grid">${st.raccoons.map(id => `<button class="card codex-card tap ${sel.ids.includes(id) ? 'on' : ''}" data-act="walk-pick" data-id="${id}">${face(id)}</button>`).join('')}</div>
       <button class="btn primary" data-act="walk-start" ${sel.ids.length ? '' : 'disabled'}>${sel.ids.length ? '마실 보내기' : '함께 갈 친구를 골라 주세요'}</button></section>`);
   },
   startWalk() {
     const s = this.walkSel, ids = [...s.ids];
-    if (!this.game.startWalk(ids, s.place, Number(s.minutes))) return;
+    if (!this.game.startWalk(ids, s.place)) return;
     s.ids = [];
     this.playParade(ids, s.place);
   },
@@ -177,7 +180,8 @@ export const lifeUI = {
     const el = $('#parade'), cv = el.querySelector('canvas'), c = cv.getContext('2d');
     const W = 160, H = 90, S = 4;
     cv.width = W * S; cv.height = H * S;
-    el.querySelector('p').textContent = `${WALK.places[place]}(으)로 출발!`.replace('뒷산(으)로', '뒷산으로').replace('개울가(으)로', '개울가로');
+    const where = WALK.places[place].name;
+    el.querySelector('p').textContent = `${j(where, '으로로')} 출발!`;
     el.classList.add('show');
     const looks = ids.map(id => this.lookOf(id)), start = performance.now(), total = 3.2 + ids.length * 0.45;
     const draw = t => {
@@ -187,7 +191,7 @@ export const lifeUI = {
       box(0, 0, W, H, PAL.cream);
       for (let x = -10; x < W; x += 34) { // 뒷산 또는 개울 풍경
         const off = x - ((t * 6) % 34);
-        if (place === 'hill') for (let j = 0; j < 22; j++) { // 둥근 뒷산
+        if (place !== 'creek') for (let j = 0; j < 22; j++) { // 둥근 뒷산
           const half = Math.round(24 * Math.sqrt(1 - ((22 - j) / 23) ** 2));
           box(off + 17 - half, 24 + j, half * 2, 1, j < 5 ? PAL.sprout : PAL.olive);
         }

@@ -1,6 +1,6 @@
 // 마당 지형: 정면 2층 정원. 배경 그림(assets/yard_bg.png 전체, yard_fg.png 앞 울타리)은 tools/make_yard.mjs 로 그려요.
 // 아래 좌표는 모두 원본 그림(가로 684) 기준이고, yardLayout 이 화면 크기에 맞춰 줄여요.
-import { YARD_AREA } from './data.js?v=99bd234a80';
+import { YARD_AREA } from './data.js?v=28451249e5';
 
 const ART_W = 684, ART_H = 900;
 const { upper: UPPER, lower: LOWER } = YARD_AREA; // 너구리가 걷는 곳
@@ -10,7 +10,7 @@ const SEEN_TOP = 120, SEEN_BOTTOM = 870; // 그림에서 실제로 보이는 윗
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const load = src => { const im = new Image(); im.src = src; return im; };
-const BG = load('assets/yard_bg.png?v=99bd234a80'), FG = load('assets/yard_fg.png?v=99bd234a80');
+const BG = load('assets/yard_bg.png?v=28451249e5'), FG = load('assets/yard_fg.png?v=28451249e5');
 
 // VW×VH = 화면 크기(도트). 그림은 가로를 꽉 채우고 세로는 가운데에 놓아요.
 export function yardLayout(VW, VH, mid0 = VH / 2) { // mid0 = 위 도토리 창과 아래 독 사이의 가운데
@@ -53,21 +53,42 @@ export function yardLayout(VW, VH, mid0 = VH / 2) { // mid0 = 위 도토리 창�
   };
 }
 
+/* 낮밤: 실제 시각에 따라 마당 배경에 한 가지 색을 곱해요 (그라데이션 없음, 너구리 색은 그대로) */
+export const TIMES = {
+  morning: { name: '아침', from: 6, tint: '#ffeedc' },
+  day: { name: '낮', from: 9, tint: null },
+  evening: { name: '저녁', from: 17, tint: '#ffdfc6' },
+  night: { name: '밤', from: 20, tint: '#d5d9f4' },
+};
+export function timeOfDay(hour) {
+  return Object.keys(TIMES).filter(k => hour >= TIMES[k].from).pop() || 'night';
+}
+// 창문 유리 자리 (배경 그림 좌표, tools/make_yard.mjs 의 windowAt 과 같은 곳)
+export const WINDOW_PANES = [132, 197].flatMap(x => [[x + 3, 159], [x + 10, 159], [x + 3, 169], [x + 10, 169]]
+  .map(([px, py]) => ({ x: px * 2, y: py * 2, w: 10, h: py === 159 ? 16 : 14 })));
+
 // 배경은 화면 해상도 캔버스에 도트 그대로 확대해요. 그림이 늦게 오면 도착할 때 그려요.
-function layer(L, img, S, fill) {
+function layer(L, img, S, fill, tint) {
   const cv = document.createElement('canvas');
   cv.width = L.W * S; cv.height = L.H * S;
   const paint = () => {
     const c = cv.getContext('2d');
     c.imageSmoothingEnabled = false;
     if (fill) { c.fillStyle = fill; c.fillRect(0, 0, cv.width, cv.height); }
-    c.drawImage(img, 0, L.oy * S, L.art.w * S, Math.round(L.art.h * S));
+    const draw = () => c.drawImage(img, 0, L.oy * S, L.art.w * S, Math.round(L.art.h * S));
+    draw();
+    if (!tint) return;
+    c.globalCompositeOperation = 'multiply';
+    c.fillStyle = tint; c.fillRect(0, 0, cv.width, cv.height);
+    if (!fill) { c.globalCompositeOperation = 'destination-in'; draw(); } // 앞 울타리는 그림이 있는 곳만 남겨요
+    c.globalCompositeOperation = 'source-over';
   };
   if (img.complete && img.naturalWidth) paint();
-  else { if (fill) { const c = cv.getContext('2d'); c.fillStyle = fill; c.fillRect(0, 0, cv.width, cv.height); } img.addEventListener('load', paint, { once: true }); }
+  else { if (fill) { const c = cv.getContext('2d'); c.fillStyle = tint || fill; c.fillRect(0, 0, cv.width, cv.height); } img.addEventListener('load', paint, { once: true }); }
   return cv;
 }
 
-export function makeYardBg(L, S = 2) { // S = 화면 도트 배율
-  return { bg: layer(L, BG, S, '#a7b095'), fg: layer(L, FG, S) };
+export function makeYardBg(L, S = 2, time = 'day') { // S = 화면 도트 배율
+  const tint = TIMES[time].tint;
+  return { bg: layer(L, BG, S, '#a7b095', tint), fg: layer(L, FG, S, null, tint) };
 }

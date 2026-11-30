@@ -261,10 +261,12 @@ export const itemChance = it => (it.weight / BOXES.find(b => b.id === it.box).to
 
 /* ── 낚시·텃밭·산책에서 얻는 물건: price = 팔 때 도토리 ── */
 export const GOODS = {
-  strawberry: { name: '딸기', price: 30, group: 'crop' },
-  carrot:     { name: '당근', price: 30, group: 'crop' },
-  pumpkin:    { name: '호박', price: 30, group: 'crop' },
-  goldpumpkin: { name: '황금 호박', price: 200, group: 'crop' },
+  carrot:     { name: '당근', price: 10, group: 'crop' },
+  radish:     { name: '무', price: 20, group: 'crop' },
+  strawberry: { name: '딸기', price: 35, group: 'crop' },
+  corn:       { name: '옥수수', price: 70, group: 'crop' },
+  pumpkin:    { name: '호박', price: 130, group: 'crop' },
+  goldpumpkin: { name: '황금 호박', price: 400, group: 'crop' },
   minnow:     { name: '피라미', price: 40, group: 'fish' },
   carp:       { name: '붕어', price: 80, group: 'fish' },
   trout:      { name: '무지개 송어', price: 130, group: 'fish' },
@@ -277,7 +279,12 @@ export const GOODS = {
 export const GOLD_NAME = '황금 도토리';
 /* 텃밭: 4칸, 씨앗(산책·첫 꾸러미에서 얻음)이 있어야 심어요. mins = 다 자라는 시간(분), rare = 희귀 작물. 물은 안 줘요 */
 export const PLOTS = 4;
-export const CROPS = { carrot: { mins: 60 }, strawberry: { mins: 180 }, pumpkin: { mins: 300 }, goldpumpkin: { mins: 420, rare: true } };
+// 오래 걸릴수록 비싸요 (처음 당근은 1분이라 바로 수확하는 재미)
+// sell = 씨앗을 상점에 팔 때 도토리 (키워서 파는 것보다 훨씬 적어요)
+export const CROPS = {
+  carrot: { mins: 1, sell: 3 }, radish: { mins: 5, sell: 5 }, strawberry: { mins: 15, sell: 10 },
+  corn: { mins: 60, sell: 20 }, pumpkin: { mins: 180, sell: 35 }, goldpumpkin: { mins: 420, sell: 150, rare: true },
+};
 /* 낚시 4등급(1등급이 가장 귀함): weight = 나올 비율, speed = 물고기가 날뛰는 정도, bar = 초록 막대 길이(짧을수록 어려움), tone = 등급 색 */
 export const FISH = {
   minnow:   { grade: 4, tone: 'normal', weight: 55, speed: 0.7, bar: 38, desc: '느긋해서 낚기 쉬워요' },
@@ -286,21 +293,24 @@ export const FISH = {
   goldfish: { grade: 1, tone: 'legend', weight: 6,  speed: 1.35, bar: 36, desc: '아주 귀하고 날쌔요' },
 };
 /* 떠돌이 너구리(상인): 매일 hour시부터 1시간만 마당 수레 옆에 있어요
-   일반 요청(작물 + 물고기): 작물 개당 cropPay, 물고기는 팔 때의 fishRate배, gold 확률로 황금 도토리 1개
+   일반 요청(작물 + 물고기): 작물은 팔 때의 cropRate배, 물고기는 팔 때의 fishRate배, gold 확률로 황금 도토리 1개
    희귀 요청(rareChance 확률, 희귀 작물 1개): 개당 rarePay + 황금 도토리 1개 확정 */
-export const MERCHANT = { hour: 13, cropPay: 60, fishRate: 2, gold: 0.05, rareChance: 0.02, rarePay: 500 };
-/* 씨앗: 마실 1번마다 일반 씨앗 normal[최소, 최대]개 확정, rare 확률로 희귀 씨앗 1개 */
-export const SEED_DROP = { normal: [1, 2], rare: 0.05 };
+export const MERCHANT = { hour: 13, cropRate: 2, fishRate: 2, gold: 0.05, rareChance: 0.02, rarePay: 800 };
 /* 처음 시작할 때 마당에 놓인 꾸러미 */
-export const BUNDLE = { acorns: 1000, seeds: { carrot: 2, strawberry: 1, pumpkin: 1 } };
+export const BUNDLE = { acorns: 1000, seeds: { carrot: 4, radish: 2, strawberry: 1 } };
 /* 낚시는 하루에 20번까지 낚을 수 있어요 (놓치거나 나가면 세지 않아요) */
 export const FISH_DAILY = 20;
-/* 마실: 최대 5마리, 많이 모을수록 한 번에 더 보낼 수 있어요 */
+/* 마실: 장소마다 거리(걸리는 시간)가 다르고, 보상은 시간에 비례해요 (너구리 한 마리마다)
+   acorns: 도토리 · junk: 주워 오는 물건 평균 개수 · gold: 황금 도토리 확률
+   seeds: 마실 1번에 가져오는 씨앗 수, kinds: 나오는 씨앗 · rare: 희귀 씨앗 확률 */
 export const WALK = {
-  max: 5, gold: 0.05, // 황금 도토리: 너구리 한 마리마다 따로 확률
-  places: { hill: '뒷산', creek: '개울가' },
-  times: { 15: { acorns: [20, 40], junk: 1 }, 30: { acorns: [50, 90], junk: 2 } },
-  junk: { hill: ['cone', 'cone', 'feather', 'button'], creek: ['pebble', 'pebble', 'feather', 'button'] },
+  max: 5, // 많이 모을수록 한 번에 더 보낼 수 있어요
+  places: {
+    forest: { name: '앞숲길', minutes: 10, acorns: [20, 30], junk: 0.5, gold: 0.01, seeds: 1, kinds: ['carrot', 'carrot', 'radish'], rare: 0.01, loot: ['cone', 'cone', 'pebble'] },
+    hill: { name: '뒷산', minutes: 30, acorns: [60, 90], junk: 1, gold: 0.025, seeds: 2, kinds: ['carrot', 'radish', 'strawberry'], rare: 0.03, loot: ['cone', 'cone', 'feather', 'button'] },
+    creek: { name: '개울가', minutes: 60, acorns: [120, 180], junk: 2, gold: 0.05, seeds: 2, kinds: ['radish', 'strawberry', 'corn', 'pumpkin'], rare: 0.06, loot: ['pebble', 'pebble', 'feather', 'button'] },
+    valley: { name: '먼 골짜기', minutes: 180, acorns: [360, 480], junk: 4, gold: 0.12, seeds: 3, kinds: ['corn', 'pumpkin', 'pumpkin'], rare: 0.15, loot: ['feather', 'button', 'button', 'pebble'] },
+  },
 };
 /* 매일 퀘스트 */
 export const QUESTS = {

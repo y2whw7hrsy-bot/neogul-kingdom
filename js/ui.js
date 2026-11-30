@@ -1,19 +1,20 @@
 // DOM UI v6: 독 [마당][뽑기][방][산책][상점] + 마당 사이드(도토리 · 출석 · 가방),
 // 컴팩트 뽑기(확률 표기 없음), 너구리 도감(상세·별명), 가방(전체/발판/이펙트/악세서리 · 꾸미기 미리보기·저장 · 도토리 교환).
-import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH } from './data.js?v=99bd234a80';
-import { PAL } from './palette.js?v=99bd234a80';
-import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH } from './sprites.js?v=99bd234a80';
-import { $, esc, img, setHTML, secH, fmtLeft, repaint } from './uikit.js?v=99bd234a80';
-import { lifeUI } from './lifeui.js?v=99bd234a80';
-import { coachUI } from './coach.js?v=99bd234a80';
-import { drawFx } from './fxmotion.js?v=99bd234a80';
-import { goldUI } from './goldshop.js?v=99bd234a80';
-import { legalUI } from './legal.js?v=99bd234a80';
-import { oddsUI } from './odds.js?v=99bd234a80';
-import { revealUI } from './reveal.js?v=99bd234a80';
-import { FishingGame } from './fishing.js?v=99bd234a80';
-import { j } from './game.js?v=99bd234a80';
-import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=99bd234a80';
+import { ITEMS, SEASONS, BOXES, STARTERS, RARITY, RARITY_ORDER, PULL_OPTIONS, PITY, EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, KIND_NAME, SLOTS, NO_EQUIP, slotOf, NOTICES, GOODS, FISH, CROPS } from './data.js?v=28451249e5';
+import { PAL } from './palette.js?v=28451249e5';
+import { iconURL, itemURL, itemTileURL, gachaMachineURL, raccoonURL, raccoonCanvas, bgSprite, accLook, goodURL, sideURL, RW, RH, pouchURL } from './sprites.js?v=28451249e5';
+import { $, esc, img, setHTML, secH, fmtLeft, repaint } from './uikit.js?v=28451249e5';
+import { lifeUI } from './lifeui.js?v=28451249e5';
+import { coachUI } from './coach.js?v=28451249e5';
+import { drawFx } from './fxmotion.js?v=28451249e5';
+import { goldUI } from './goldshop.js?v=28451249e5';
+import { legalUI } from './legal.js?v=28451249e5';
+import { oddsUI } from './odds.js?v=28451249e5';
+import { revealUI } from './reveal.js?v=28451249e5';
+import { FishingGame } from './fishing.js?v=28451249e5';
+import { j } from './game.js?v=28451249e5';
+import { drawRoom, hitFurni, collides, ROOM_W, ROOM_H } from './room.js?v=28451249e5';
+import { roomSet, missingNames } from './roomset.js?v=28451249e5';
 
 const ui = (id, scale = 2, cls = 'ico-s') => img(iconURL('ui', id, scale), cls);
 const rarTag = r => `<span class="rar rar-${r}">${RARITY[r].name}</span>`;
@@ -36,7 +37,7 @@ export class UI {
     this.tab = 'yard'; this.boxId = null;
     this.bag = { open: false, cat: 'all' };
     this.dress = { open: false, cat: 'all', rid: null };
-    this.walkSel = { place: 'hill', minutes: 15, ids: [] };
+    this.walkSel = { place: 'forest', ids: [] };
     this.room = { i: null, sel: null }; // i 가 null 이면 방 목록
     this.shop = { cat: 'all', say: null, cart: {} };
   }
@@ -60,6 +61,10 @@ export class UI {
     $('#dress .icon-btn img').src = iconURL('ui', 'close', 2);
     this.game.on(() => this.requestRender());
     setInterval(() => this.tickLive(), 200);
+    setInterval(() => { // 세트 효과가 있는 방은 더 부드럽게 다시 그려요
+      const room = this.tab === 'room' && this.game.state.rooms[this.room.i];
+      if (room && !document.hidden && roomSet(room)?.done) this.paintRoom();
+    }, 80);
     document.getElementById('app').dataset.tab = this.tab;
     this.render();
     this.initCoach();
@@ -95,7 +100,7 @@ export class UI {
     this.boxId = null;
     this.room = { i: null, sel: null };
     this.shop = { cat: 'all', say: null, cart: {} };
-    this.walkSel = { place: 'hill', minutes: 15, ids: [] };
+    this.walkSel = { place: 'forest', ids: [] };
   }
   markNew(t) { if (this.tab !== t) document.querySelector(`.tabbar button[data-tab="${t}"]`)?.classList.add('new'); }
 
@@ -149,7 +154,6 @@ export class UI {
       case 'bag-fish': this.fishMenu(d.id); break;
       case 'fishing-help': if (!this.fishing.running) this.fishHelp(); break;
       case 'walk-place': this.walkSel.place = d.v; this.renderWalk(); break;
-      case 'walk-time': this.walkSel.minutes = Number(d.v); this.renderWalk(); break;
       case 'walk-pick': {
         const ids = this.walkSel.ids;
         if (ids.includes(d.id)) this.walkSel.ids = ids.filter(x => x !== d.id);
@@ -477,7 +481,7 @@ export class UI {
       root.dataset.view = 'list';
       setHTML(root, `${secH('너구리 방', `${st.rooms.length}개`)}<div class="room-list">${st.rooms.map((r, k) => `
         <button class="card room-card tap" data-act="room-open" data-i="${k}">${img(this.roomThumb(r), 'room-thumb')}
-          <b>${k + 1}번 방</b><small>${r.rid ? esc(g.displayName(r.rid)) : '빈 방'} · 가구 ${r.furni.length}</small></button>`).join('')}</div>`);
+          <b>${k + 1}번 방</b><small>${r.rid ? esc(g.displayName(r.rid)) : '빈 방'} · 가구 ${r.furni.length}</small>${roomSet(r)?.done ? `<span class="set-mark">${esc(roomSet(r).box.word)} 세트</span>` : ''}</button>`).join('')}</div>`);
       return;
     }
     const room = st.rooms[i];
@@ -492,7 +496,7 @@ export class UI {
     setHTML(q('.room-tools'), `<div class="room-who"><b>${room.rid ? esc(g.displayName(room.rid)) : '빈 방'}</b>
       <button class="btn warm" data-act="room-who">${room.rid ? '너구리 바꾸기' : '너구리 부르기'}</button></div>
       ${sel && room.furni.some(p => p.id === sel) ? `<div class="room-who"><span>${ITEMS[sel].name}</span><button class="btn" data-act="room-remove">치우기</button></div>`
-        : '<p class="sub">가구는 끌어서 옮기고, 바닥재·벽지는 눌러서 바꿔요.</p>'}`);
+        : '<p class="sub">가구는 끌어서 옮기고, 바닥재·벽지는 눌러서 바꿔요.</p>'}${this.setLine(room)}`);
     const cat = this.room.cat || 'all', list = this.ownedItems(it => isRoomItem(it) && (cat === 'all' || it.kind === cat));
     setHTML(q('.room-items'), secH('방 꾸미기', `가구 ${room.furni.length}개 놓음`) + this.catSeg(ROOM_CATS, cat, 'room-cat') + (list.length
       ? `<div class="mini-grid">${list.map(it => {
@@ -501,6 +505,13 @@ export class UI {
         }).join('')}</div>`
       : `<p class="sub empty">아직 ${cat === 'all' ? '방 아이템이' : cat === 'wall' ? '벽지가' : cat === 'floor' ? '바닥재가' : '가구가'} 없어요.<br>캡슐에서 만나 보세요!</p>`));
     this.paintRoom();
+  }
+  // 세트 진행: 어느 캡슐 세트를 몇 개 놓았는지, 남은 것은 무엇인지
+  setLine(room) {
+    const set = roomSet(room);
+    if (!set) return '<p class="set-line">같은 캡슐의 가구·벽지·바닥재를 모두 놓으면 특별한 효과가 나요!</p>';
+    if (set.done) return `<p class="set-line done"><b>${esc(set.box.word)} 세트 완성!</b></p>`;
+    return `<p class="set-line"><b>${esc(set.box.word)} 세트 ${set.have}/${set.total}</b><br>남은 것: ${missingNames(room, set.box).map(n => esc(n.replace(`${set.box.word} `, ''))).join(', ')}</p>`;
   }
   roomThumb(r) {
     const key = JSON.stringify([r, r.rid && this.equipOf(r.rid)]);
@@ -562,10 +573,11 @@ export class UI {
   }
 
   /* ── 상점: 너구리 영감 (위에 고정) + 팔 물건을 담는 칸 + 아이템 목록 ── */
-  // 담는 칸의 열쇠: 'i:아이템id' 또는 'g:바구니 물건id'
+  // 담는 칸의 열쇠: 'i:아이템id' · 'g:바구니 물건id' · 's:씨앗(작물)id'
   sellInfo(key) {
     const g = this.game, id = key.slice(2);
     if (key[0] === 'g') return { id, goods: true, name: GOODS[id].name, price: GOODS[id].price, max: g.goodsCount(id), pic: goodURL(id, 3) };
+    if (key[0] === 's') return { id, seed: true, name: `${GOODS[id].name} 씨앗`, price: CROPS[id].sell, max: g.seedCount(id), pic: pouchURL(id) };
     const it = ITEMS[id];
     return { id, it, name: it.name, price: EXCHANGE[it.rarity], max: g.exchangeable(id), pic: itemTileURL(it) };
   }
@@ -583,7 +595,8 @@ export class UI {
     const items = cat === 'goods' ? [] : g.sellable().map(id => ITEMS[id]).filter(it => cat === 'all' || catOf(it) === cat)
       .sort((a, b) => rank(b.rarity) - rank(a.rarity) || a.kind.localeCompare(b.kind)).map(it => `i:${it.id}`);
     const goods = cat === 'goods' || cat === 'all' ? Object.keys(GOODS).filter(id => g.goodsCount(id) > 0).map(id => `g:${id}`) : [];
-    return [...items, ...goods];
+    const seeds = cat === 'goods' || cat === 'all' ? Object.keys(CROPS).filter(id => g.seedCount(id) > 0).map(id => `s:${id}`) : [];
+    return [...items, ...goods, ...seeds];
   }
   renderShop() {
     const root = $('#tab-shop .inner'), cat = this.shop.cat;
@@ -612,10 +625,10 @@ export class UI {
         return `<button class="sell-item tap ${full ? 'full' : ''}" data-act="cart-add" data-key="${key}" aria-label="${e.name} 담기">
           <span class="card sell-face">${img(e.pic, 'sell-pic')}</span><b>${e.name}</b></button>`;
       }).join('')}</div>`
-      : `<p class="sub empty">${goodsTab ? '낚시, 텃밭, 마실에서 얻은 물건이 여기에 담겨요.' : '팔 물건이 아직 없구먼.'}</p>`);
+      : `<p class="sub empty">${goodsTab ? '낚시, 텃밭, 마실에서 얻은 물건과 씨앗이 여기에 담겨요.' : '팔 물건이 아직 없구먼.'}</p>`);
   }
-  // '모두 담기'가 담는 수: 아이템은 하나씩 남기고, 바구니 물건은 전부
-  bulkCount(key) { return key[0] === 'g' ? this.game.goodsCount(key.slice(2)) : this.game.spare(key.slice(2)); }
+  // '모두 담기'가 담는 수: 아이템은 하나씩 남기고, 바구니 물건은 전부. 씨앗은 실수로 팔지 않게 하나씩만 담아요
+  bulkCount(key) { if (key[0] === 's') return 0; return key[0] === 'g' ? this.game.goodsCount(key.slice(2)) : this.game.spare(key.slice(2)); }
   cartChange(key, d) {
     const n = Math.max(0, Math.min((this.shop.cart[key] || 0) + d, this.sellInfo(key).max));
     if (n) this.shop.cart[key] = n; else delete this.shop.cart[key];
@@ -637,7 +650,7 @@ export class UI {
     const g = this.game, cart = this.cartList();
     if (!cart.length) return;
     const total = cart.reduce((a, e) => a + e.price * e.n, 0), count = cart.reduce((a, e) => a + e.n, 0);
-    const last = cart.some(e => !e.goods && e.it.kind !== 'raccoon' && e.n >= g.count(e.id));
+    const last = cart.some(e => e.it && e.it.kind !== 'raccoon' && e.n >= g.count(e.id));
     this.modal('팔기', `<p class="sub center-text">담은 물건 ${count}개를 팔아요.</p>
       <div class="center acorn-big">${ui('acorn', 5, 'ico-xl')}<b>+${total}</b></div>
       <p class="sub center-text">지금 ${g.state.acorns}개 → 팔고 나면 <b>${g.state.acorns + total}개</b></p>

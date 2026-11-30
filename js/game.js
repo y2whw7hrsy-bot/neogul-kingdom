@@ -2,13 +2,12 @@
 // 너구리 꾸미기(악세서리·이펙트·배경 장착), 방 꾸미기, 상점, 도토리 수급(출석).
 import {
   ITEMS, SEASONS, BOXES, SEASON_EPOCH, SEASON_DAYS, RARITY, PULL_OPTIONS, PITY,
-  EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, COUPONS, SLOTS, NO_EQUIP, KIND_NAME, GOODS,
-} from './data.js?v=99bd234a80';
-import { newState, migrate } from './state.js?v=99bd234a80';
-import { nicknameService } from './nickname.js?v=99bd234a80';
-import { clampPos, findSpot, collides } from './room.js?v=99bd234a80';
-import { life } from './life.js?v=99bd234a80';
-import { goldRules } from './goldshop.js?v=99bd234a80';
+  EXCHANGE, ATTEND_REWARDS, YARD_MAX, NICK_COOLDOWN_DAYS, NICK_MIN, NICK_MAX, COUPONS, SLOTS, NO_EQUIP, KIND_NAME, GOODS, CROPS } from './data.js?v=28451249e5';
+import { newState, migrate } from './state.js?v=28451249e5';
+import { nicknameService } from './nickname.js?v=28451249e5';
+import { clampPos, findSpot, collides } from './room.js?v=28451249e5';
+import { life } from './life.js?v=28451249e5';
+import { goldRules } from './goldshop.js?v=28451249e5';
 
 // 한국어 조사: j('루나', '이가') → '루나가'
 export function j(word, pair) {
@@ -151,7 +150,13 @@ export class Game {
   sellCart(list) {
     let gain = 0, count = 0;
     for (const e of list) {
-      if (e.goods) {
+      if (e.seed) {
+        const n = Math.min(e.n, this.seedCount(e.id));
+        if (n <= 0) continue;
+        if (!(this.state.seeds[e.id] -= n)) delete this.state.seeds[e.id];
+        this.state.acorns += CROPS[e.id].sell * n;
+        gain += CROPS[e.id].sell * n; count += n;
+      } else if (e.goods) {
         const n = Math.min(e.n, this.goodsCount(e.id));
         if (n <= 0) continue;
         this.addGood(e.id, -n);

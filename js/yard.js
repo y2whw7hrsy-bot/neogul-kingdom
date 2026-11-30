@@ -1,10 +1,10 @@
 // 마당 장면: 캔버스 정수배 렌더링, 너구리 행동/표정, 파티클, 터치 입력.
-import { PAL } from './palette.js?v=99bd234a80';
-import { raccoonCanvas, iconCanvas, bgSprite, goodCanvas, yardArtCanvas, mushroomCanvas, accLook, RW, RH, RCX, RFOOT } from './sprites.js?v=99bd234a80';
-import { makeYardBg, yardLayout } from './terrain.js?v=99bd234a80';
-import { drawFx } from './fxmotion.js?v=99bd234a80';
-import { ITEMS, YARD_AREA } from './data.js?v=99bd234a80';
-import { FAIRY } from './fairyring.js?v=99bd234a80';
+import { PAL } from './palette.js?v=28451249e5';
+import { raccoonCanvas, iconCanvas, bgSprite, goodCanvas, yardArtCanvas, mushroomCanvas, accLook, RW, RH, RCX, RFOOT } from './sprites.js?v=28451249e5';
+import { makeYardBg, yardLayout, timeOfDay, WINDOW_PANES } from './terrain.js?v=28451249e5';
+import { drawFx } from './fxmotion.js?v=28451249e5';
+import { ITEMS, YARD_AREA } from './data.js?v=28451249e5';
+import { FAIRY } from './fairyring.js?v=28451249e5';
 
 const RK = 1.125; // 마당 너구리 크기 (생김새는 그대로, 조금 크게)
 
@@ -71,10 +71,10 @@ export class YardScene {
     const badge = document.querySelector('#hud .badge')?.getBoundingClientRect();
     const top = badge ? badge.bottom - rect.top : 42;
     this.L = yardLayout(W, H, (((top + rect.height) / 2) * dpr) / scale);
+    this.skyTop = (top * dpr) / scale; // 도토리 창 아래부터가 하늘
     this.buf.width = this.L.W * scale; this.buf.height = this.L.H * scale; // 화면 해상도로 그려 세밀한 도트를 살림
     this.setCam((this.L.W - W) / 2, 0); // 처음엔 오두막이 보이는 위쪽부터
-    const art = makeYardBg(this.L, scale);
-    this.bg = art.bg; this.fg = art.fg;
+    this.paintBg();
     if (old) for (const e of this.ents) {
       // 비슷한 자리를 유지한 채 새 마당으로 옮기고 잠깐 쉼
       const a = old.uv(e.x, e.y), p = this.L.iso(a.u, a.v), q = this.L.walk(p.x, p.y);
@@ -82,6 +82,58 @@ export class YardScene {
       if (e.state === 'walk') { e.state = 'idle'; e.timer = 1; }
     }
     return true;
+  }
+
+  /* ── 낮밤 ── */
+  timeNow() { return this.game.forcedTime || timeOfDay(new Date().getHours()); }
+  paintBg() {
+    this.time = this.timeNow();
+    const art = makeYardBg(this.L, this.scale, this.time);
+    this.bg = art.bg; this.fg = art.fg;
+    const app = document.querySelector('#app');
+    if (app) app.dataset.time = this.time; // 마당 아래 빈 곳도 같은 색으로
+  }
+  // 저녁·밤에는 오두막 창문에 불이 켜져요
+  windowLight() {
+    if (this.time !== 'night' && this.time !== 'evening') return;
+    const c = this.bctx;
+    for (const p of WINDOW_PANES) {
+      const a = this.L.at(p.x, p.y), b = this.L.at(p.x + p.w, p.y + p.h);
+      c.fillStyle = PAL.glow; c.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      c.fillStyle = PAL.cream; c.fillRect(a.x, a.y, Math.max(1, Math.floor((b.x - a.x) / 2)), Math.max(1, Math.floor((b.y - a.y) / 2)));
+    }
+  }
+  // 해가 지면 지붕 위 하늘에 초승달과 별이 떠요 (저녁에는 별이 조금만)
+  nightSky() {
+    if (this.time !== 'night' && this.time !== 'evening') return;
+    const c = this.bctx, L = this.L, top = this.skyTop + 4, bottom = Math.max(top + 24, L.at(0, 130).y);
+    const dot = (x, y, color, w = 1, h = 1) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+    const mx = L.at(215, 0).x, my = Math.round(top + (bottom - top) * 0.36), r = 9;
+    const moon = (x, y) => x * x + y * y <= r * r && (x - 5) ** 2 + (y + 3) ** 2 > (r - 1) ** 2;
+    for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) {
+      if (moon(x, y)) dot(mx + x, my + y, x + y < -5 ? PAL.fur : PAL.glow);
+      else if (moon(x - 1, y) || moon(x + 1, y) || moon(x, y - 1) || moon(x, y + 1)) dot(mx + x, my + y, PAL.ember);
+    }
+    // [가로(배경 그림 좌표), 하늘 안의 세로 비율, 크기]
+    const stars = [[300, .12, 2], [150, .62, 1], [345, .5, 1], [505, .18, 2], [560, .66, 1], [255, .8, 0], [470, .55, 0], [120, .2, 0], [390, .06, 0], [530, .9, 0], [180, .95, 0], [290, .36, 0]];
+    stars.slice(0, this.time === 'night' ? stars.length : 5).forEach(([ax, v, size], i) => {
+      const x = L.at(ax, 0).x, y = Math.round(top + (bottom - top) * v), n = Math.sin(this.t * 1.4 + i * 2.3) > -0.3 ? size : Math.max(0, size - 1);
+      if (!n) { dot(x - 1, y, PAL.glow, 3, 1); dot(x, y - 1, PAL.glow, 1, 3); dot(x, y, PAL.fur); return; }
+      dot(x - n - 1, y, PAL.glow, n * 2 + 3, 1); dot(x, y - n - 1, PAL.glow, 1, n * 2 + 3);
+      dot(x - 1, y - 1, PAL.glow, 3, 3); dot(x - n, y, PAL.fur, n * 2 + 1, 1); dot(x, y - n, PAL.fur, 1, n * 2 + 1);
+    });
+  }
+  // 밤에는 반딧불이가 천천히 날아요
+  fireflies() {
+    if (this.time !== 'night') return;
+    const c = this.bctx, L = this.L;
+    [[60, 330], [190, 250], [480, 300], [610, 420], [110, 640], [560, 700], [300, 760], [420, 600], [640, 200]].forEach(([x, y], i) => {
+      const q = L.at(x + Math.sin(this.t * 0.5 + i * 2.1) * 26, y + Math.cos(this.t * 0.37 + i) * 18);
+      const on = Math.sin(this.t * 1.6 + i * 1.7);
+      if (on < -0.4) return;
+      if (on > 0.35) { c.fillStyle = PAL.glow; c.fillRect(q.x - 1, q.y, 3, 1); c.fillRect(q.x, q.y - 1, 1, 3); }
+      c.fillStyle = PAL.fur; c.fillRect(q.x, q.y, 1, 1);
+    });
   }
 
   /* ── 엔티티 ── */
@@ -413,12 +465,15 @@ export class YardScene {
 
   render() {
     if (!this.L) return;
+    if (this.timeNow() !== this.time) this.paintBg();
     const c = this.bctx;
     c.imageSmoothingEnabled = false;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(this.bg, 0, 0, this.buf.width, this.buf.height);
     const k = this.scale;
     c.setTransform(k, 0, 0, k, 0, 0);
+    this.windowLight();
+    this.nightSky();
     const spots = this.spots();
     const list = [
       ...this.game.state.decos.filter(d => d.placed).map(d => ({ y: this.L.iso(d.u, d.v).y, draw: () => this.drawDeco(d) })),
@@ -436,6 +491,7 @@ export class YardScene {
       c.drawImage(cv, Math.round(p.x - pw / 2), Math.round(p.y - ph / 2), pw, ph);
     }
     c.globalAlpha = 1;
+    this.fireflies();
     // 말풍선: 텃밭(다 자라면 그 작물, 밭이 모두 비면 느낌표, 자라는 동안은 없음) · 우물(오늘 낚시가 남았을 때) · 표지판(떠돌이 너구리가 없을 때)
     const garden = this.game.state.garden, ripe = garden.find((p, i) => p && !this.game.plotLeft(i)), empty = garden.every(p => !p);
     if (ripe || empty) this.bubble(spots.garden.x, spots.garden.top, (bx, by) => (ripe ? this.drawProp(ripe.crop, bx, by + 11, 11) : this.bang(bx, by)));
